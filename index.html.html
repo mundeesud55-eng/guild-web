@@ -1,0 +1,3022 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXUS — Ragnarok Guild Portal</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Kanit & Rajdhani / Orbitron -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Kanit', 'sans-serif'],
+            display: ['Rajdhani', 'Kanit', 'sans-serif'],
+            mono: ['Orbitron', 'Rajdhani', 'monospace'],
+          },
+          colors: {
+            nexus: {
+              bg: '#EEF4FF',
+              bg2: '#F9F3FF',
+              sky: '#38BDF8',
+              violet: '#A855F7',
+              indigo: '#F59E0B',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 14% 12%, rgba(244, 114, 182, 0.22), transparent 44%),
+        radial-gradient(circle at 86% 16%, rgba(56, 189, 248, 0.24), transparent 45%),
+        radial-gradient(circle at 50% 96%, rgba(196, 181, 253, 0.34), transparent 60%),
+        linear-gradient(175deg, #F4F7FF 0%, #FDF4FF 52%, #EEF6FF 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      color: #1E1B4B;
+      overflow-x: hidden;
+    }
+
+    /* Background Atmosphere */
+    .bg-atmosphere {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(168, 85, 247, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at center, black 45%, transparent 96%);
+    }
+    .rune-ring {
+      position: absolute;
+      border-radius: 9999px;
+      border: 1.5px dashed rgba(236, 72, 153, 0.24);
+      box-shadow: 0 0 42px rgba(168, 85, 247, 0.12) inset;
+      animation: spinSlow 48s linear infinite;
+    }
+    .blood-drip-bar {
+      position: relative;
+      overflow: visible;
+    }
+    .blood-drip-bar::after {
+      display: none;
+    }
+
+    /* Hide Horror Knife, Blood Streams & Blood Splatter in Cute RO Theme */
+    .stab-knife-wrap,
+    .blood-stream,
+    .blood-splatter-layer {
+      display: none !important;
+    }
+
+    /* Cute RO Mascot Hop */
+    .ro-mascot-float {
+      animation: roHop 3.2s ease-in-out infinite;
+    }
+    @keyframes roHop {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.03); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Prontera Pastel RPG Panels */
+    .nexus-panel {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.94), rgba(250, 245, 255, 0.96));
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(192, 132, 252, 0.42);
+      border-top: 3px solid #F472B6;
+      border-radius: 20px;
+      box-shadow: 0 14px 32px rgba(124, 58, 237, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    }
+
+    .nexus-card {
+      position: relative;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.96), rgba(245, 243, 255, 0.96));
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(147, 197, 253, 0.55);
+      border-radius: 18px;
+      box-shadow: 0 10px 24px rgba(99, 102, 241, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .nexus-card:hover {
+      transform: translateY(-3px);
+      border-color: #EC4899;
+      box-shadow: 0 14px 28px rgba(236, 72, 153, 0.18);
+    }
+
+    .nexus-logo-title {
+      font-family: 'Kanit', 'Rajdhani', sans-serif;
+      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, #EC4899 0%, #8B5CF6 55%, #F59E0B 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 6px rgba(236, 72, 153, 0.2));
+    }
+
+    .nexus-btn {
+      background: linear-gradient(135deg, #EC4899 0%, #A855F7 55%, #6366F1 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 14px;
+      text-shadow: 0 1px 2px rgba(76, 29, 149, 0.45);
+      box-shadow: 0 8px 18px rgba(168, 85, 247, 0.28);
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .nexus-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 22px rgba(236, 72, 153, 0.34);
+    }
+    .nexus-btn:active {
+      transform: translateY(1px);
+    }
+
+    .nav-tab {
+      position: relative;
+      border-radius: 12px;
+      color: #4C1D95;
+      transition: all 0.16s ease;
+    }
+    .nav-tab:hover {
+      background: rgba(244, 114, 182, 0.16);
+      color: #BE185D;
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(244, 114, 182, 0.24), rgba(168, 85, 247, 0.2));
+      border: 1.5px solid rgba(236, 72, 153, 0.55);
+      color: #9D174D;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.16);
+    }
+
+    .nexus-input {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.5px solid rgba(168, 85, 247, 0.35);
+      border-radius: 12px;
+      color: #1E1B4B;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .nexus-input:focus {
+      outline: none;
+      border-color: #EC4899;
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.16);
+    }
+
+    /* Pastel Contrast Overrides for Legacy Dark Utility Classes */
+    nav {
+      background: rgba(255, 255, 255, 0.9) !important;
+      border-bottom: 2px solid rgba(244, 114, 182, 0.35) !important;
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.08);
+    }
+    .text-white { color: #1E1B4B !important; }
+    .text-indigo-100, .text-indigo-200 { color: #312E81 !important; }
+    .text-indigo-100\/80, .text-indigo-100\/70, .text-indigo-200\/75, .text-indigo-200\/70, .text-indigo-200\/65, .text-indigo-200\/80, .text-indigo-200\/60, .text-indigo-200\/50 { color: #475569 !important; }
+    .text-indigo-300\/60 { color: #64748B !important; }
+    .text-sky-200, .text-sky-300 { color: #0369A1 !important; }
+    .text-sky-100, .text-sky-200\/75, .text-sky-200\/70, .text-sky-300\/80, .text-sky-300\/70 { color: #0284C7 !important; }
+    .text-violet-200, .text-violet-300 { color: #6D28D9 !important; }
+    .text-violet-100, .text-violet-200\/75, .text-violet-300\/70, .text-violet-300\/90 { color: #5B21B6 !important; }
+    .text-purple-200, .text-purple-300, .text-purple-300\/70, .text-purple-300\/90 { color: #7E22CE !important; }
+    .text-amber-200, .text-amber-300, .text-amber-300\/70, .text-amber-300\/80, .text-amber-300\/90 { color: #B45309 !important; }
+    .text-pink-200, .text-pink-300, .text-pink-300\/70, .text-pink-300\/80, .text-pink-300\/90 { color: #BE185D !important; }
+    .text-emerald-200, .text-emerald-300, .text-emerald-300\/80 { color: #047857 !important; }
+    .text-red-100, .text-red-200, .text-red-200\/85, .text-red-300 { color: #B91C1C !important; }
+    .text-rose-200, .text-rose-300 { color: #BE123C !important; }
+    .text-orange-200, .text-orange-300 { color: #C2410C !important; }
+    .text-slate-200, .text-slate-300 { color: #334155 !important; }
+    .bg-\[\#0B0E1A\]\/75, .bg-\[\#0B0E1A\]\/80, .bg-\[\#0B0E1A\]\/85, .bg-\[\#0B0E1A\]\/90, .bg-\[\#0B0E1A\]\/60, .bg-\[\#0B0E1A\] {
+      background-color: rgba(248, 250, 255, 0.92) !important;
+      border-color: rgba(168, 85, 247, 0.25) !important;
+    }
+    .bg-\[\#161B33\], .bg-\[\#161B33\]\/85, .bg-\[\#0E1326\]\/90, .bg-\[\#0E1326\]\/60 {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      border-color: rgba(147, 197, 253, 0.5) !important;
+    }
+    .border-white\/5, .border-white\/10, .border-white\/15 {
+      border-color: rgba(148, 163, 184, 0.28) !important;
+    }
+    .bg-white\/5 {
+      background-color: rgba(241, 245, 249, 0.85) !important;
+    }
+    .nexus-btn, .nexus-btn * {
+      color: #FFFFFF !important;
+    }
+    .view-section {
+      display: none;
+      animation: fadeSlide 0.22s ease;
+    }
+    .view-section.active {
+      display: block;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hide scrollbar for horizontal nav tabs on mobile */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-300/30 selection:text-white">
+
+  <!-- Background Rune Rings & Grid -->
+  <div class="bg-atmosphere" aria-hidden="true">
+    <div class="grid-overlay"></div>
+    <div class="rune-ring w-[560px] h-[560px] -top-48 -right-36"></div>
+    <div class="rune-ring w-[420px] h-[420px] -bottom-36 -left-28" style="animation-direction: reverse; border-color: rgba(196, 181, 253, 0.18);"></div>
+    <!-- Flowing Blood Streams -->
+    <div class="blood-stream" style="left: 7%; --dur: 3.4s; --delay: 0.2s;"></div>
+    <div class="blood-stream" style="left: 21%; --dur: 4.1s; --delay: 1.4s;"></div>
+    <div class="blood-stream" style="left: 43%; --dur: 3.1s; --delay: 0.7s;"></div>
+    <div class="blood-stream" style="left: 66%; --dur: 4.4s; --delay: 2.1s;"></div>
+    <div class="blood-stream" style="left: 84%; --dur: 3.5s; --delay: 1.1s;"></div>
+    <div class="blood-stream" style="left: 94%; --dur: 3.9s; --delay: 0.4s;"></div>
+    <!-- Blood Splatter Bursts & Sprays -->
+    <div class="blood-splatter-layer" aria-hidden="true">
+      <div class="splatter-burst" style="top: 10%; left: 6%; width: 140px; height: 110px; --sp-dur: 4.2s; --sp-delay: 0s;"></div>
+      <div class="splatter-burst" style="top: 26%; right: 8%; width: 170px; height: 135px; --sp-dur: 5.1s; --sp-delay: 1.2s;"></div>
+      <div class="splatter-burst" style="bottom: 16%; left: 15%; width: 190px; height: 140px; --sp-dur: 4.6s; --sp-delay: 2.3s;"></div>
+      <div class="splatter-burst" style="bottom: 12%; right: 14%; width: 155px; height: 120px; --sp-dur: 3.9s; --sp-delay: 0.7s;"></div>
+      <div class="splatter-spray" style="top: 18%; left: 12%; --sp-ang: 32deg; --sp-len: 135px; --sp-dur: 2.8s; --sp-delay: 0.3s;"></div>
+      <div class="splatter-spray" style="top: 34%; right: 14%; --sp-ang: 145deg; --sp-len: 150px; --sp-dur: 3.3s; --sp-delay: 1.5s;"></div>
+      <div class="splatter-spray" style="top: 62%; left: 22%; --sp-ang: -28deg; --sp-len: 125px; --sp-dur: 2.6s; --sp-delay: 0.9s;"></div>
+      <div class="splatter-spray" style="top: 72%; right: 20%; --sp-ang: -150deg; --sp-len: 145px; --sp-dur: 3.1s; --sp-delay: 2.0s;"></div>
+    </div>
+  </div>
+
+  <!-- Top Sticky Navigation Bar -->
+  <nav class="blood-drip-bar sticky top-0 z-40 bg-[#0B0E1A]/85 backdrop-blur-md border-b border-sky-300/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-4">
+        <!-- Brand Logo -->
+        <button onclick="switchView('home')" class="flex items-center gap-2.5 shrink-0 cursor-pointer group">
+          <!-- Cute RO Spider Mascot Logo (NEXUS) -->
+          <svg class="w-9 h-9 drop-shadow-[0_4px_10px_rgba(236,72,153,0.28)] group-hover:scale-105 transition-transform" viewBox="0 0 64 64" fill="none" aria-label="โลโก้ NEXUS">
+            <!-- 6 Cute Spider Legs -->
+            <path d="M18 31L7 22L5 29" stroke="#9D174D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M17 37L4 38L6 45" stroke="#9D174D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M21 43L11 54L18 57" stroke="#9D174D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M46 31L57 22L59 29" stroke="#9D174D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M47 37L60 38L58 45" stroke="#9D174D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M43 43L53 54L46 57" stroke="#9D174D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Mini Crown for เจ้แมง -->
+            <path d="M24 18L27 11L32 16L37 11L40 18Z" fill="#FBBF24" stroke="#B45309" stroke-width="1.6" stroke-linejoin="round"/>
+            <!-- Spider Body -->
+            <ellipse cx="32" cy="37" rx="16" ry="14" fill="url(#jaeMaengGrad)" stroke="#BE185D" stroke-width="2.2"/>
+            <!-- Cute Eyes & Blush -->
+            <circle cx="26.5" cy="36" r="2.7" fill="#1E293B"/>
+            <circle cx="37.5" cy="36" r="2.7" fill="#1E293B"/>
+            <circle cx="25.8" cy="35.1" r="1" fill="#FFFFFF"/>
+            <circle cx="36.8" cy="35.1" r="1" fill="#FFFFFF"/>
+            <ellipse cx="22.5" cy="40" rx="2.8" ry="1.6" fill="#FB7185" fill-opacity="0.65"/>
+            <ellipse cx="41.5" cy="40" rx="2.8" ry="1.6" fill="#FB7185" fill-opacity="0.65"/>
+            <path d="M29.5 41Q32 44 34.5 41" stroke="#831843" stroke-width="1.8" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="jaeMaengGrad" x1="16" y1="23" x2="48" y2="51" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FBCFE8"/>
+                <stop offset="0.55" stop-color="#C084FC"/>
+                <stop offset="1" stop-color="#8B5CF6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="flex flex-col items-start leading-none">
+            <span class="nexus-logo-title text-lg sm:text-xl font-extrabold tracking-wider">NEXUS</span>
+            <span class="text-[9px] font-mono tracking-widest text-pink-500 uppercase">PRONTERA RO</span>
+          </div>
+        </button>
+
+        <!-- Navigation Tabs (Scrollable on Mobile) -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+          <button onclick="switchView('home')" data-nav="home" class="nav-tab active px-3.5 py-1.5 text-xs sm:text-sm font-medium text-indigo-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="home" class="w-4 h-4"></i> หน้าหลัก
+          </button>
+          <button onclick="switchView('auction')" data-nav="auction" class="nav-tab px-3.5 py-1.5 text-xs sm:text-sm font-medium text-indigo-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="gavel" class="w-4 h-4 text-amber-300"></i> ประมูลของ
+          </button>
+          <button onclick="switchView('leave')" data-nav="leave" class="nav-tab px-3.5 py-1.5 text-xs sm:text-sm font-medium text-indigo-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="calendar-x-2" class="w-4 h-4 text-pink-300"></i> ลาวอ
+          </button>
+          <button onclick="switchView('softcap')" data-nav="softcap" class="nav-tab px-3.5 py-1.5 text-xs sm:text-sm font-medium text-indigo-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="shield-check" class="w-4 h-4 text-sky-300"></i> ส่ง Softcap
+          </button>
+          <button onclick="switchView('members')" data-nav="members" class="nav-tab px-3.5 py-1.5 text-xs sm:text-sm font-medium text-indigo-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="users" class="w-4 h-4 text-violet-300"></i> สมาชิก
+          </button>
+          <button onclick="switchView('party')" data-nav="party" class="nav-tab px-3.5 py-1.5 text-xs sm:text-sm font-medium text-indigo-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="swords" class="w-4 h-4 text-sky-200"></i> จัดตี้ GVG
+          </button>
+          <button onclick="switchView('schedule')" data-nav="schedule" class="nav-tab px-3.5 py-1.5 text-xs sm:text-sm font-medium text-indigo-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="calendar-clock" class="w-4 h-4 text-purple-300"></i> ตารางบอส
+          </button>
+          <button onclick="switchView('admin')" data-nav="admin" class="nav-tab px-3.5 py-1.5 text-xs sm:text-sm font-medium text-amber-300 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer border border-amber-300/30">
+            <i data-lucide="shield-alert" class="w-4 h-4"></i> แอดมิน
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== 1. HOME / PORTAL VIEW ==================== -->
+    <section id="view-home" class="view-section active">
+      <header class="nexus-panel blood-drip-bar p-6 sm:p-8 mb-7 relative overflow-visible">
+        <!-- Stabbing Horror Knife SVG -->
+        <div class="stab-knife-wrap" aria-hidden="true">
+          <svg viewBox="0 0 120 120" fill="none">
+            <path d="M22 98L78 24C84 16 96 14 104 20L64 86L36 106L22 98Z" fill="url(#bladeGrad)" stroke="#FCA5A5" stroke-width="1.8"/>
+            <path d="M74 30L56 88" stroke="#DC2626" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M58 68C55 82 58 96 54 110C51 102 49 91 52 78Z" fill="#DC2626"/>
+            <path d="M68 58C66 74 71 92 67 105" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
+            <rect x="12" y="92" width="24" height="10" rx="2" transform="rotate(-38 12 92)" fill="#450A0A" stroke="#F87171" stroke-width="1.5"/>
+            <defs>
+              <linearGradient id="bladeGrad" x1="22" y1="98" x2="104" y2="20" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#E2E8F0"/>
+                <stop offset="0.55" stop-color="#94A3B8"/>
+                <stop offset="1" stop-color="#7F1D1D"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-amber-400 to-transparent"></div>
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-7">
+          <!-- Emblem & Title -->
+          <div class="flex flex-col sm:flex-row items-center text-center sm:text-left gap-6">
+            <div class="relative w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center shrink-0 ro-mascot-float">
+              <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-pink-300/45 via-purple-200/45 to-amber-200/40 blur-xl"></div>
+              <!-- Cute Ragnarok เจ้แมง Emblem SVG -->
+              <svg class="w-28 h-28 sm:w-32 sm:h-32 relative z-10 drop-shadow-[0_10px_18px_rgba(168,85,247,0.28)]" viewBox="0 0 120 120" fill="none" aria-label="ตราสัญลักษณ์เจ้แมง">
+                <!-- Spider Web Halo -->
+                <circle cx="60" cy="66" r="40" stroke="#F472B6" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <!-- 6 Cute Spider Legs -->
+                <path d="M35 58L13 42L10 56" stroke="#831843" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M33 70L8 72L12 86" stroke="#831843" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M40 82L20 102L33 107" stroke="#831843" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M85 58L107 42L110 56" stroke="#831843" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M87 70L112 72L108 86" stroke="#831843" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M80 82L100 102L87 107" stroke="#831843" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Queen Crown -->
+                <path d="M43 34L49 18L60 30L71 18L77 34Z" fill="url(#crownGold)" stroke="#92400E" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="60" cy="25" r="2.8" fill="#EC4899"/>
+                <!-- Spider Body -->
+                <ellipse cx="60" cy="70" rx="30" ry="26" fill="url(#jaeMaengBig)" stroke="#BE185D" stroke-width="3"/>
+                <!-- Cute Hourglass Ribbon Mark -->
+                <path d="M54 53L66 53L60 59L66 65L54 65L60 59Z" fill="#FDE047" fill-opacity="0.8"/>
+                <!-- Highlight -->
+                <ellipse cx="46" cy="54" rx="7" ry="3.5" transform="rotate(-22 46 54)" fill="#FFFFFF" fill-opacity="0.7"/>
+                <!-- Eyes, Blush & Smile -->
+                <circle cx="49" cy="70" r="4.5" fill="#0F172A"/>
+                <circle cx="71" cy="70" r="4.5" fill="#0F172A"/>
+                <circle cx="47.6" cy="68.5" r="1.6" fill="#FFFFFF"/>
+                <circle cx="69.6" cy="68.5" r="1.6" fill="#FFFFFF"/>
+                <ellipse cx="41" cy="77" rx="5.5" ry="3" fill="#FB7185" fill-opacity="0.6"/>
+                <ellipse cx="79" cy="77" rx="5.5" ry="3" fill="#FB7185" fill-opacity="0.6"/>
+                <path d="M55 78Q60 84 65 78" stroke="#831843" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                <defs>
+                  <linearGradient id="jaeMaengBig" x1="30" y1="44" x2="90" y2="96" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FBCFE8"/>
+                    <stop offset="0.52" stop-color="#C084FC"/>
+                    <stop offset="1" stop-color="#7E22CE"/>
+                  </linearGradient>
+                  <linearGradient id="crownGold" x1="43" y1="18" x2="77" y2="34" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FEF08A"/>
+                    <stop offset="1" stop-color="#F59E0B"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 bg-pink-100 border border-pink-300 text-[11px] font-semibold tracking-wider text-pink-700 uppercase mb-2 rounded-full">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-pink-500"></i>
+                Prontera Pastel RPG // NEXUS กิลด์น่ารัก
+              </div>
+              <div class="flex items-center justify-center sm:justify-start gap-2.5">
+                <h1 class="nexus-logo-title text-5xl sm:text-6xl font-extrabold leading-none">NEXUS</h1>
+                <!-- Cute RO Drops SVG -->
+                <svg class="w-11 h-11 ro-mascot-float" style="animation-delay: 0.6s;" viewBox="0 0 64 64" fill="none" aria-label="Drops">
+                  <ellipse cx="32" cy="36" rx="20" ry="17" fill="#FDE047" stroke="#CA8A04" stroke-width="2.5"/>
+                  <ellipse cx="23" cy="28" rx="5" ry="2.5" transform="rotate(-20 23 28)" fill="#FEF9C3"/>
+                  <circle cx="25" cy="36" r="3" fill="#1E293B"/>
+                  <circle cx="39" cy="36" r="3" fill="#1E293B"/>
+                  <circle cx="24" cy="35" r="1.1" fill="#FFFFFF"/>
+                  <circle cx="38" cy="35" r="1.1" fill="#FFFFFF"/>
+                  <ellipse cx="19" cy="40" rx="3.2" ry="1.8" fill="#FB7185" fill-opacity="0.65"/>
+                  <ellipse cx="45" cy="40" rx="3.2" ry="1.8" fill="#FB7185" fill-opacity="0.65"/>
+                </svg>
+                <!-- Cool RO Deviling SVG -->
+                <svg class="w-11 h-11 ro-mascot-float hidden sm:block" style="animation-delay: 1.1s;" viewBox="0 0 64 64" fill="none" aria-label="Deviling">
+                  <path d="M14 34L5 25L9 41L16 40Z" fill="#7C3AED" stroke="#4C1D95" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M50 34L59 25L55 41L48 40Z" fill="#7C3AED" stroke="#4C1D95" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M22 21L18 11L28 18Z" fill="#5B21B6" stroke="#3B0764" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M42 21L46 11L36 18Z" fill="#5B21B6" stroke="#3B0764" stroke-width="2" stroke-linejoin="round"/>
+                  <ellipse cx="32" cy="36" rx="19" ry="16" fill="#C026D3" stroke="#581C87" stroke-width="2.5"/>
+                  <circle cx="25" cy="35" r="3" fill="#FDE047"/>
+                  <circle cx="39" cy="35" r="3" fill="#FDE047"/>
+                  <path d="M26 43L29 40L32 43L35 40L38 43" stroke="#FFF1F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <!-- Radiant RO Angeling SVG -->
+                <svg class="w-11 h-11 ro-mascot-float hidden md:block" style="animation-delay: 1.6s;" viewBox="0 0 64 64" fill="none" aria-label="Angeling">
+                  <ellipse cx="32" cy="14" rx="10" ry="3" stroke="#F59E0B" stroke-width="2.4"/>
+                  <path d="M14 35C7 28 7 42 15 44Z" fill="#FFFFFF" stroke="#60A5FA" stroke-width="2"/>
+                  <path d="M50 35C57 28 57 42 49 44Z" fill="#FFFFFF" stroke="#60A5FA" stroke-width="2"/>
+                  <ellipse cx="32" cy="37" rx="18" ry="15" fill="#FBCFE8" stroke="#DB2777" stroke-width="2.4"/>
+                  <circle cx="26" cy="36" r="2.7" fill="#1E293B"/>
+                  <circle cx="38" cy="36" r="2.7" fill="#1E293B"/>
+                  <circle cx="25.2" cy="35.1" r="1" fill="#FFFFFF"/>
+                  <circle cx="37.2" cy="35.1" r="1" fill="#FFFFFF"/>
+                </svg>
+              </div>
+              <p class="text-sm sm:text-base text-slate-600 mt-2">
+                ศูนย์บัญชาการกิลด์ NEXUS — โทน Ragnarok น่ารักสดใส พร้อมระบบประมูล ลาวอ Softcap จัดตี้ GVG และตารางบอส
+              </p>
+              <div class="flex flex-wrap justify-center sm:justify-start gap-2 mt-4">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-white/5 border border-sky-300/25 text-xs text-sky-100">
+                  <i data-lucide="users" class="w-3.5 h-3.5 text-sky-300"></i> สมาชิก: 80 / 80
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-white/5 border border-violet-300/25 text-xs text-violet-100">
+                  <i data-lucide="crown" class="w-3.5 h-3.5 text-violet-300"></i> Guild Level 10
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-400/10 border border-emerald-300/30 text-xs text-emerald-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Online พร้อมวอ
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- WoE Countdown Timer -->
+          <div class="w-full lg:w-auto bg-[#0B0E1A]/75 border border-sky-300/25 p-5 text-center shrink-0"
+            style="clip-path: polygon(12px 0%, 100% 0%, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0% 100%, 0% 12px);">
+            <div class="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-sky-300 uppercase mb-3">
+              <i data-lucide="swords" class="w-4 h-4"></i> นับถอยหลัง WoE / GVG
+            </div>
+            <div class="grid grid-cols-4 gap-2">
+              <div class="bg-[#161B33] border border-sky-300/25 px-3 py-2 min-w-[60px]">
+                <div id="cd-days" class="font-mono text-2xl font-bold text-white leading-none">00</div>
+                <div class="text-[11px] text-sky-200/75 mt-1">วัน</div>
+              </div>
+              <div class="bg-[#161B33] border border-sky-300/25 px-3 py-2 min-w-[60px]">
+                <div id="cd-hours" class="font-mono text-2xl font-bold text-white leading-none">00</div>
+                <div class="text-[11px] text-sky-200/75 mt-1">ชม.</div>
+              </div>
+              <div class="bg-[#161B33] border border-violet-300/25 px-3 py-2 min-w-[60px]">
+                <div id="cd-mins" class="font-mono text-2xl font-bold text-white leading-none">00</div>
+                <div class="text-[11px] text-violet-200/75 mt-1">นาที</div>
+              </div>
+              <div class="bg-[#161B33] border border-violet-300/35 px-3 py-2 min-w-[60px]">
+                <div id="cd-secs" class="font-mono text-2xl font-bold text-sky-300 leading-none">00</div>
+                <div class="text-[11px] text-violet-200/75 mt-1">วิ.</div>
+              </div>
+            </div>
+            <p class="text-[11px] text-indigo-200/65 mt-2.5">ทุกวันเสาร์ - อาทิตย์ เวลา 20:00 น.</p>
+          </div>
+        </div>
+
+        <!-- Guild Master Announcement Bar -->
+        <div class="mt-6 bg-gradient-to-r from-sky-400/15 via-violet-400/10 to-transparent border-l-4 border-sky-300 px-4 py-3 flex items-center gap-3">
+          <div class="w-9 h-9 bg-sky-400/20 border border-sky-300/35 flex items-center justify-center text-sky-200 shrink-0">
+            <i data-lucide="megaphone" class="w-4 h-4"></i>
+          </div>
+          <div class="text-xs sm:text-sm text-indigo-100 leading-relaxed">
+            <span class="font-bold text-sky-300 mr-1.5">[ประกาศจากหัวกิลด์]</span>
+            นัดรวมพลก่อนวอเวลา <strong class="text-white">19:30 น.</strong> ใน Discord ห้องหลัก | กรุณาส่งอัปเดต <strong class="text-sky-300">Softcap</strong> ก่อนวันเสาร์ 12:00 น. และตรวจสอบคิว <strong class="text-amber-300">ประมูลของกิลด์</strong> ประจำสัปดาห์ด้วยครับ
+          </div>
+        </div>
+      </header>
+
+      <!-- Quick Action Cards -->
+      <div class="flex items-center justify-between mb-4 px-1">
+        <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
+          <span class="w-1.5 h-6 bg-gradient-to-b from-sky-300 to-violet-400"></span>
+          เข้าสู่ระบบจัดการกิลด์
+        </h2>
+        <span class="hidden sm:inline-block font-display text-xs tracking-widest text-sky-200/70 uppercase">Click any card to open</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Card: Auction -->
+        <button onclick="switchView('auction')" class="nexus-card p-6 text-left flex flex-col h-full group cursor-pointer">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 bg-amber-400/15 border border-amber-300/40 flex items-center justify-center text-amber-300 group-hover:scale-110 transition-transform">
+              <i data-lucide="gavel" class="w-6 h-6"></i>
+            </div>
+            <span class="font-mono text-xs font-bold text-amber-300/70">01</span>
+          </div>
+          <h3 class="text-lg font-bold text-white">เว็บประมูลของกิลด์</h3>
+          <span class="text-xs text-amber-300/90 mb-2">Guild Auction</span>
+          <p class="text-sm text-indigo-100/70 flex-grow">ลงชื่อประมูล CARD, Feather, Astrocore และดูคิวรอประมูลรอบถัดไป</p>
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-amber-200">
+            <span>เปิดระบบประมูล</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
+
+        <!-- Card: WoE Absence -->
+        <button onclick="switchView('leave')" class="nexus-card p-6 text-left flex flex-col h-full group cursor-pointer">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 bg-pink-400/15 border border-pink-300/40 flex items-center justify-center text-pink-300 group-hover:scale-110 transition-transform">
+              <i data-lucide="calendar-x-2" class="w-6 h-6"></i>
+            </div>
+            <span class="font-mono text-xs font-bold text-pink-300/70">02</span>
+          </div>
+          <h3 class="text-lg font-bold text-white">เว็บลาวอ / GVG</h3>
+          <span class="text-xs text-pink-300/90 mb-2">WoE Absence Form</span>
+          <p class="text-sm text-indigo-100/70 flex-grow">แจ้งลาหรือมาสายก่อนเวลาวอ พร้อมดูสรุปจำนวนคนมา/ลาแบบเรียลไทม์</p>
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-pink-200">
+            <span>เปิดระบบลาวอ</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
+
+        <!-- Card: Softcap -->
+        <button onclick="switchView('softcap')" class="nexus-card p-6 text-left flex flex-col h-full group cursor-pointer">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 bg-sky-400/15 border border-sky-300/40 flex items-center justify-center text-sky-300 group-hover:scale-110 transition-transform">
+              <i data-lucide="shield-check" class="w-6 h-6"></i>
+            </div>
+            <span class="font-mono text-xs font-bold text-sky-300/70">03</span>
+          </div>
+          <h3 class="text-lg font-bold text-white">เว็บส่ง Softcap / Build</h3>
+          <span class="text-xs text-sky-300/90 mb-2">Softcap Submission</span>
+          <p class="text-sm text-indigo-100/70 flex-grow">ส่งค่าสเตตัส ATK/MATK, HP, DEF, PEN และตรวจสอบสถานะเกณฑ์กิลด์</p>
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-sky-200">
+            <span>เปิดระบบส่ง Softcap</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
+
+        <!-- Card: Member Roster -->
+        <button onclick="switchView('members')" class="nexus-card p-6 text-left flex flex-col h-full group cursor-pointer">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 bg-violet-400/15 border border-violet-300/40 flex items-center justify-center text-violet-300 group-hover:scale-110 transition-transform">
+              <i data-lucide="users" class="w-6 h-6"></i>
+            </div>
+            <span class="font-mono text-xs font-bold text-violet-300/70">04</span>
+          </div>
+          <h3 class="text-lg font-bold text-white">รายชื่อสมาชิกกิลด์</h3>
+          <span class="text-xs text-violet-300/90 mb-2">Member Roster</span>
+          <p class="text-sm text-indigo-100/70 flex-grow">ค้นหาชื่อ กรองตามสายอาชีพ ดูตำแหน่ง พลังรบ และสถานะความพร้อม</p>
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-violet-200">
+            <span>ดูรายชื่อทั้งหมด</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
+
+        <!-- Card: Party Setup -->
+        <button onclick="switchView('party')" class="nexus-card p-6 text-left flex flex-col h-full group cursor-pointer">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 bg-sky-300/15 border border-sky-200/40 flex items-center justify-center text-sky-200 group-hover:scale-110 transition-transform">
+              <i data-lucide="swords" class="w-6 h-6"></i>
+            </div>
+            <span class="font-mono text-xs font-bold text-sky-200/70">05</span>
+          </div>
+          <h3 class="text-lg font-bold text-white">จัดตี้ GVG</h3>
+          <span class="text-xs text-sky-200/90 mb-2">GVG Party Setup</span>
+          <p class="text-sm text-indigo-100/70 flex-grow">ดูผังปาร์ตี้ 1 - 4 แบ่งทีมบุก กันบ้าน ป่วน และซัพพอร์ตแบบชัดเจน</p>
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-sky-100">
+            <span>ดูผังปาร์ตี้ GVG</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
+
+        <!-- Card: Schedule -->
+        <button onclick="switchView('schedule')" class="nexus-card p-6 text-left flex flex-col h-full group cursor-pointer">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 bg-purple-400/15 border border-purple-300/40 flex items-center justify-center text-purple-300 group-hover:scale-110 transition-transform">
+              <i data-lucide="calendar-clock" class="w-6 h-6"></i>
+            </div>
+            <span class="font-mono text-xs font-bold text-purple-300/70">06</span>
+          </div>
+          <h3 class="text-lg font-bold text-white">ตารางล่าบอส / กิจกรรม</h3>
+          <span class="text-xs text-purple-300/90 mb-2">MVP &amp; Event Schedule</span>
+          <p class="text-sm text-indigo-100/70 flex-grow">ตารางเวลา Guild Hunt, MVP Boss, Time-Space Anomaly และสงครามวอ</p>
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-purple-200">
+            <span>ดูตารางกิจกรรม</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. GUILD AUCTION VIEW ==================== -->
+    <section id="view-auction" class="view-section space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <button onclick="switchView('home')" class="inline-flex items-center gap-1.5 text-xs text-sky-300 hover:text-white mb-2 cursor-pointer">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับหน้าหลัก
+          </button>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white flex flex-wrap items-center gap-2.5">
+            <i data-lucide="gavel" class="w-7 h-7 text-sky-300"></i>
+            <span>สรุปประมูลรายบุคคล</span>
+            <span class="text-xs font-semibold px-2.5 py-0.5 bg-violet-400/20 text-violet-200 border border-violet-300/35">NEXUS</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-indigo-200/75 mt-1">ตรวจสอบว่าแต่ละคนได้หมวดไหน หน้าไหน ชิ้นไหน กี่กล่อง</p>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="nexus-card p-4 sm:p-5">
+          <p class="text-[11px] text-indigo-200/70 uppercase tracking-wider">ผู้เล่นทั้งหมด</p>
+          <p id="auc-kpi-players" class="mt-1 font-mono text-2xl sm:text-3xl font-bold text-white">0</p>
+          <p class="text-[11px] text-violet-300/90 mt-0.5">Online Player List</p>
+        </div>
+        <div class="nexus-card p-4 sm:p-5">
+          <p class="text-[11px] text-indigo-200/70 uppercase tracking-wider">รายการทั้งหมด</p>
+          <p id="auc-kpi-entries" class="mt-1 font-mono text-2xl sm:text-3xl font-bold text-sky-300">0</p>
+          <p class="text-[11px] text-indigo-200/65 mt-0.5">ช่วงหน้า &amp; ชิ้นที่จัดสรร</p>
+        </div>
+        <div class="nexus-card p-4 sm:p-5">
+          <p class="text-[11px] text-indigo-200/70 uppercase tracking-wider">กล่องรวมทั้งหมด</p>
+          <p id="auc-kpi-boxes" class="mt-1 font-mono text-2xl sm:text-3xl font-bold text-violet-300">0</p>
+          <p class="text-[11px] text-indigo-200/65 mt-0.5">รวมทุกหมวดหมู่</p>
+        </div>
+        <div class="nexus-card p-4 sm:p-5">
+          <p class="text-[11px] text-indigo-200/70 uppercase tracking-wider">รับของแล้ว / ส่งแล้ว</p>
+          <p id="auc-kpi-delivered" class="mt-1 font-mono text-2xl sm:text-3xl font-bold text-emerald-300">0 / 0</p>
+          <div class="mt-2 w-full bg-[#0B0E1A] h-1.5 overflow-hidden">
+            <div id="auc-kpi-delivered-bar" class="bg-gradient-to-r from-sky-300 to-emerald-400 h-1.5 transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-navigation Tabs -->
+      <div class="flex flex-wrap items-center gap-2 border-b border-sky-300/20 pb-px">
+        <button id="auc-tab-players" onclick="switchAuctionSubTab('players')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-sky-300 text-sky-200 bg-sky-400/15 transition flex items-center gap-2 cursor-pointer">
+          <i data-lucide="users" class="w-4 h-4"></i> สรุปรายบุคคล
+        </button>
+        <button id="auc-tab-categories" onclick="switchAuctionSubTab('categories')" class="px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-indigo-200/75 hover:text-white hover:bg-white/5 transition flex items-center gap-2 cursor-pointer">
+          <i data-lucide="layers" class="w-4 h-4"></i> สรุปตามหมวดหมู่
+        </button>
+      </div>
+
+      <!-- SUB TAB 1: สรุปรายบุคคล -->
+      <div id="auc-view-players" class="space-y-4">
+        <!-- Red Warning Callout -->
+        <div role="alert" class="bg-red-500/15 border border-red-400/55 border-l-4 border-l-red-500 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2" style="clip-path: polygon(10px 0%, 100% 0%, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0% 100%, 0% 10px);">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 bg-red-500/25 border border-red-400/50 text-red-300 flex items-center justify-center shrink-0">
+              <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+            </span>
+            <div class="text-xs sm:text-sm text-red-100">
+              <span class="font-bold text-red-300 uppercase mr-1.5">หมายเหตุ:</span>
+              <span class="font-bold text-white underline decoration-red-400 decoration-2 underline-offset-4">ห้ามกดหน้า ALL</span>
+              <span class="text-red-200/85 ml-1">กรุณาเลือกเฉพาะหมวด Card, Feather, Astrocore</span>
+            </div>
+          </div>
+          <span class="inline-flex items-center self-start sm:self-center gap-1.5 px-2.5 py-1 bg-red-600/35 border border-red-400/50 text-red-200 text-xs font-bold shrink-0">
+            <i data-lucide="ban" class="w-3.5 h-3.5"></i> ห้ามกดหน้า ALL
+          </span>
+        </div>
+
+        <!-- Filters -->
+        <div class="nexus-panel p-4 flex flex-col md:flex-row gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-sky-300 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="auc-search-player" oninput="renderAuctionPlayers()" placeholder="ค้นหารหัส (เช่น 065, 073) หรือชื่อผู้เล่น (เช่น Adachi, กลางคืน)..." class="nexus-input w-full pl-10 pr-4 py-2.5 text-sm">
+          </div>
+          <select id="auc-filter-category" onchange="renderAuctionPlayers()" class="nexus-input px-3.5 py-2.5 text-sm">
+            <option value="">ทุกหมวดหมู่</option>
+          </select>
+          <select id="auc-filter-group" onchange="renderAuctionPlayers()" class="nexus-input px-3.5 py-2.5 text-sm">
+            <option value="">ทุกกลุ่มหลัก (CARD / FEATHER / ASTROCORE)</option>
+            <option value="CARD">CARD (การ์ด, จิ๊กซอว์บอส)</option>
+            <option value="FEATHER">FEATHER (ขาว, แดงดำ)</option>
+            <option value="ASTROCORE">ASTROCORE (Astrocore ทั้งหมด)</option>
+          </select>
+          <select id="auc-filter-delivery" onchange="renderAuctionPlayers()" class="nexus-input px-3.5 py-2.5 text-sm">
+            <option value="">ทุกสถานะการรับ</option>
+            <option value="pending">ยังไม่รับของ</option>
+            <option value="done">รับของแล้ว</option>
+          </select>
+        </div>
+
+        <div id="auc-players-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        <div id="auc-players-empty" class="hidden nexus-panel py-12 text-center text-indigo-200/70">ไม่พบผู้เล่นที่ตรงกับเงื่อนไข</div>
+      </div>
+
+      <!-- SUB TAB 2: สรุปตามหมวดหมู่ -->
+      <div id="auc-view-categories" class="hidden">
+        <div id="auc-categories-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. WOE ABSENCE VIEW ==================== -->
+    <section id="view-leave" class="view-section">
+      <div class="mb-6">
+        <button onclick="switchView('home')" class="inline-flex items-center gap-1.5 text-xs text-sky-300 hover:text-white mb-2 cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับหน้าหลัก
+        </button>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white flex items-center gap-2.5">
+          <i data-lucide="calendar-x-2" class="w-7 h-7 text-pink-300"></i> ระบบแจ้งลาวอ / GVG
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <!-- Absence Form -->
+        <form onsubmit="submitAbsence(event)" class="nexus-panel p-6 lg:col-span-2 space-y-4">
+          <h3 class="text-lg font-bold text-white border-b border-sky-300/20 pb-2">ส่งใบแจ้งลาวอ</h3>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-sky-200 mb-1">รหัสสมาชิก</label>
+              <input id="leave-code" oninput="autoFillMemberByCode(this.value, 'leave')" type="text" maxlength="3" placeholder="001-080" class="nexus-input w-full px-3 py-2 text-sm font-mono text-center tracking-wider">
+            </div>
+            <div class="col-span-2">
+              <label class="block text-xs text-sky-200 mb-1">ชื่อในเกม *</label>
+              <input id="leave-name" type="text" required placeholder="พิมพ์รหัส หรือกรอกชื่อ" class="nexus-input w-full px-3 py-2 text-sm">
+            </div>
+          </div>
+          <div id="leave-code-hint" class="text-[11px] text-sky-300/80 -mt-2 hidden"></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-sky-200 mb-1">อาชีพ *</label>
+              <select id="leave-class" class="nexus-input w-full px-3 py-2 text-sm">
+                <option value="Sniper">Sniper</option>
+                <option value="High Wizard">High Wizard</option>
+                <option value="Lord Knight">Lord Knight</option>
+                <option value="Paladin">Paladin</option>
+                <option value="High Priest">High Priest</option>
+                <option value="Assassin Cross">Assassin Cross</option>
+                <option value="Stalker">Stalker</option>
+                <option value="Bard/Gypsy">Bard/Gypsy</option>
+                <option value="Summoner [M]">Summoner [M]</option>
+                <option value="Summoner [P]">Summoner [P]</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-sky-200 mb-1">วันที่ลา *</label>
+              <input id="leave-date" type="date" required class="nexus-input w-full px-3 py-2 text-sm">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-sky-200 mb-1">เหตุผล *</label>
+            <select id="leave-reason" class="nexus-input w-full px-3 py-2 text-sm">
+              <option value="ติดธุระส่วนตัว">ติดธุระส่วนตัว</option>
+              <option value="ติดงาน / เรียน">ติดงาน / เรียน</option>
+              <option value="ไม่สบาย">ไม่สบาย</option>
+              <option value="มาสาย">มาสาย (แจ้งเวลาในหมายเหตุ)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-sky-200 mb-1">หมายเหตุเพิ่มเติม</label>
+            <input id="leave-note" type="text" placeholder="เช่น กลับไม่ทัน 20:00 น." class="nexus-input w-full px-3 py-2 text-sm">
+          </div>
+          <button type="submit" class="nexus-btn w-full py-2.5 font-bold text-sm cursor-pointer">
+            ส่งใบแจ้งลาวอ
+          </button>
+        </form>
+
+        <!-- Absence Summary & List -->
+        <div class="nexus-panel p-6 lg:col-span-3 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-300/20 pb-3">
+            <h3 class="text-lg font-bold text-white">สรุปรายชื่อแจ้งลาวอ</h3>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="px-2.5 py-1 bg-emerald-400/15 text-emerald-300 border border-emerald-300/30">
+                พร้อมวอ: <strong id="leave-present-count">79 คน</strong>
+              </span>
+              <span class="px-2.5 py-1 bg-pink-400/15 text-pink-300 border border-pink-300/30">
+                แจ้งลา: <strong id="leave-absent-count">1 คน</strong>
+              </span>
+            </div>
+          </div>
+          <div id="leave-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. SOFTCAP / BUILD VIEW ==================== -->
+    <section id="view-softcap" class="view-section">
+      <div class="mb-6">
+        <button onclick="switchView('home')" class="inline-flex items-center gap-1.5 text-xs text-sky-300 hover:text-white mb-2 cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับหน้าหลัก
+        </button>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white flex items-center gap-2.5">
+          <i data-lucide="shield-check" class="w-7 h-7 text-sky-300"></i> ระบบส่ง Softcap / Build
+        </h2>
+      </div>
+
+      <!-- KPI Summary Cards for Softcap -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="nexus-card p-4 sm:p-5">
+          <p class="text-[11px] text-emerald-300/80 uppercase tracking-wider">ผ่านเกณฑ์</p>
+          <p id="sc-kpi-pass" class="mt-1 font-mono text-2xl sm:text-3xl font-bold text-emerald-300">0</p>
+          <p class="text-[11px] text-indigo-200/65 mt-0.5">พร้อมลงวอ</p>
+        </div>
+        <div class="nexus-card p-4 sm:p-5">
+          <p class="text-[11px] text-pink-300/80 uppercase tracking-wider">ไม่ผ่าน</p>
+          <p id="sc-kpi-fail" class="mt-1 font-mono text-2xl sm:text-3xl font-bold text-pink-300">0</p>
+          <p class="text-[11px] text-indigo-200/65 mt-0.5">ต้องปรับแก้สเตตัส</p>
+        </div>
+        <div class="nexus-card p-4 sm:p-5">
+          <p class="text-[11px] text-sky-300/80 uppercase tracking-wider">รอตรวจ</p>
+          <p id="sc-kpi-pending" class="mt-1 font-mono text-2xl sm:text-3xl font-bold text-sky-300">0</p>
+          <p class="text-[11px] text-indigo-200/65 mt-0.5">ส่งข้อมูลแล้ว</p>
+        </div>
+        <div class="nexus-card p-4 sm:p-5">
+          <p class="text-[11px] text-amber-300/80 uppercase tracking-wider">ยังไม่ส่ง</p>
+          <p id="sc-kpi-missing" class="mt-1 font-mono text-2xl sm:text-3xl font-bold text-amber-300">0</p>
+          <p class="text-[11px] text-indigo-200/65 mt-0.5">จากสมาชิกทั้งหมด</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <!-- Form -->
+        <form onsubmit="submitSoftcap(event)" class="nexus-panel p-6 lg:col-span-2 space-y-4">
+          <h3 class="text-lg font-bold text-white border-b border-sky-300/20 pb-2">อัปเดตค่า Softcap</h3>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-sky-200 mb-1">รหัสสมาชิก</label>
+              <input id="sc-code" oninput="autoFillMemberByCode(this.value, 'sc')" type="text" maxlength="3" placeholder="001-080" class="nexus-input w-full px-3 py-2 text-sm font-mono text-center tracking-wider">
+            </div>
+            <div class="col-span-2">
+              <label class="block text-xs text-sky-200 mb-1">ชื่อในเกม *</label>
+              <input id="sc-name" type="text" required placeholder="พิมพ์รหัส หรือกรอกชื่อ" class="nexus-input w-full px-3 py-2 text-sm">
+            </div>
+          </div>
+          <div id="sc-code-hint" class="text-[11px] text-sky-300/80 -mt-2 hidden"></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-sky-200 mb-1">อาชีพ *</label>
+              <select id="sc-class" class="nexus-input w-full px-3 py-2 text-sm">
+                <option value="Sniper">Sniper</option>
+                <option value="High Wizard">High Wizard</option>
+                <option value="Lord Knight">Lord Knight</option>
+                <option value="Paladin">Paladin</option>
+                <option value="High Priest">High Priest</option>
+                <option value="Assassin Cross">Assassin Cross</option>
+                <option value="Champion">Champion</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-sky-200 mb-1">Power (พลังรบ) *</label>
+              <input id="sc-power" type="number" required placeholder="เช่น 185400" class="nexus-input w-full px-3 py-2 text-sm">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs text-sky-200 mb-1">ATK / MATK *</label>
+              <input id="sc-atk" type="number" required placeholder="เช่น 6200" class="nexus-input w-full px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs text-sky-200 mb-1">Max HP *</label>
+              <input id="sc-hp" type="number" required placeholder="เช่น 145000" class="nexus-input w-full px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs text-sky-200 mb-1">DEF / MDEF</label>
+              <input id="sc-def" type="number" placeholder="เช่น 1850" class="nexus-input w-full px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs text-sky-200 mb-1">PEN / RED (%)</label>
+              <input id="sc-pen" type="text" placeholder="เช่น 42%" class="nexus-input w-full px-3 py-2 text-sm">
+            </div>
+          </div>
+          <!-- Mock Screenshot Upload Box -->
+          <div>
+            <label class="block text-xs text-sky-200 mb-1">ลิงก์รูป / อัปโหลดสกรีนช็อต</label>
+            <div class="border border-dashed border-sky-300/40 bg-[#0B0E1A]/60 p-3 text-center">
+              <i data-lucide="image-plus" class="w-5 h-5 text-sky-300 mx-auto mb-1"></i>
+              <input id="sc-img" type="text" placeholder="วางลิงก์รูปภาพ หรือคลิกเพื่อแนบไฟล์ (จำลอง)" class="bg-transparent text-xs text-center text-indigo-100 w-full focus:outline-none">
+            </div>
+          </div>
+          <button type="submit" class="nexus-btn w-full py-2.5 font-bold text-sm cursor-pointer">
+            ส่งข้อมูล Softcap
+          </button>
+        </form>
+
+        <!-- Summary Cards -->
+        <div class="nexus-panel p-6 lg:col-span-3 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-300/20 pb-3">
+            <h3 class="text-lg font-bold text-white">สรุปสถานะ Softcap สมาชิก</h3>
+            <span class="text-xs text-sky-300">เกณฑ์ขั้นต่ำกิลด์ <strong id="sc-target-display">80%</strong></span>
+          </div>
+          <!-- Filter Buttons -->
+          <div id="sc-filter-chips" class="flex flex-wrap gap-2"></div>
+          <div id="softcap-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. MEMBER ROSTER VIEW ==================== -->
+    <section id="view-members" class="view-section">
+      <div class="mb-6">
+        <button onclick="switchView('home')" class="inline-flex items-center gap-1.5 text-xs text-sky-300 hover:text-white mb-2 cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับหน้าหลัก
+        </button>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white flex items-center gap-2.5">
+          <i data-lucide="users" class="w-7 h-7 text-violet-300"></i> รายชื่อสมาชิกกิลด์ (Member Roster)
+        </h2>
+      </div>
+
+      <!-- Search & Class Filters -->
+      <div class="nexus-panel p-4 sm:p-5 mb-6 space-y-4">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-sky-300 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="member-search" oninput="renderMembers()" type="text" placeholder="ค้นหาชื่อสมาชิกในกิลด์..." class="nexus-input w-full pl-10 pr-4 py-2.5 text-sm">
+        </div>
+        <div class="flex flex-wrap gap-2" id="member-filter-chips"></div>
+      </div>
+
+      <!-- Members Table -->
+      <div class="nexus-panel overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#0B0E1A]/80 border-b border-sky-300/20 text-xs uppercase tracking-wider text-sky-200">
+                <th class="px-5 py-3.5">รหัส</th>
+                <th class="px-5 py-3.5">ชื่อในเกม</th>
+                <th class="px-5 py-3.5">ตำแหน่ง</th>
+                <th class="px-5 py-3.5">อาชีพ</th>
+                <th class="px-5 py-3.5">Power</th>
+                <th class="px-5 py-3.5">สถานะ / GVG</th>
+              </tr>
+            </thead>
+            <tbody id="member-table-body" class="divide-y divide-white/5 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. GVG PARTY SETUP VIEW ==================== -->
+    <section id="view-party" class="view-section">
+      <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <button onclick="switchView('home')" class="inline-flex items-center gap-1.5 text-xs text-sky-300 hover:text-white cursor-pointer self-start">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับหน้าหลัก
+        </button>
+
+        <!-- Zone Filter & Theme Switcher -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Field Switcher (Main / Sub) -->
+          <div class="flex items-center gap-1 bg-[#0B0E1A]/80 border border-amber-300/35 p-1">
+            <button onclick="setPartyField('main')" data-party-field="main" class="party-field-btn px-3 py-1 text-xs font-semibold bg-amber-300 text-[#0B0E1A] cursor-pointer">Main Field</button>
+            <button onclick="setPartyField('sub')" data-party-field="sub" class="party-field-btn px-3 py-1 text-xs font-semibold text-indigo-200 hover:text-white cursor-pointer">Sub Field</button>
+          </div>
+          <div id="party-zone-filter" class="flex items-center gap-1 bg-[#0B0E1A]/80 border border-sky-300/25 p-1">
+            <button onclick="setPartyZone('ทั้งหมด')" data-party-zone="ทั้งหมด" class="party-zone-btn px-3 py-1 text-xs font-semibold bg-sky-300 text-[#0B0E1A] cursor-pointer">ทั้งหมด</button>
+            <button onclick="setPartyZone('Center')" data-party-zone="Center" class="party-zone-btn px-3 py-1 text-xs font-semibold text-indigo-200 hover:text-white cursor-pointer">Center</button>
+            <button onclick="setPartyZone('TOP')" data-party-zone="TOP" class="party-zone-btn px-3 py-1 text-xs font-semibold text-indigo-200 hover:text-white cursor-pointer">TOP</button>
+            <button onclick="setPartyZone('BOTTOM')" data-party-zone="BOTTOM" class="party-zone-btn px-3 py-1 text-xs font-semibold text-indigo-200 hover:text-white cursor-pointer">BOTTOM</button>
+          </div>
+          <button onclick="togglePartyTheme()" id="party-theme-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#161B33] border border-violet-300/35 text-violet-200 hover:text-white cursor-pointer">
+            <i data-lucide="sun" class="w-3.5 h-3.5 text-amber-300"></i>
+            <span>โทน Light Clean</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Field Container (Switches between Dark RPG & Light Clean) -->
+      <div id="party-board" class="nexus-panel p-5 sm:p-6 transition-colors duration-300">
+        <!-- Board Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-sky-300/20" id="party-board-header">
+          <h2 class="text-2xl sm:text-3xl font-bold flex items-center gap-2.5 text-amber-300" id="party-board-title">
+            <span>⚔</span>
+            <span id="party-board-label">Main Field</span>
+            <span id="party-board-count" class="font-mono text-xl sm:text-2xl">40/40</span>
+          </h2>
+          <div class="text-xs sm:text-sm font-medium text-indigo-200/80" id="party-board-meta">NEXUS &bull; 19 ธ.ค. 2569</div>
+        </div>
+
+        <!-- Party Grid (4 cols x 2 rows) -->
+        <div id="party-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. MVP & EVENT SCHEDULE VIEW ==================== -->
+    <section id="view-schedule" class="view-section">
+      <div class="mb-6">
+        <button onclick="switchView('home')" class="inline-flex items-center gap-1.5 text-xs text-sky-300 hover:text-white mb-2 cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับหน้าหลัก
+        </button>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white flex items-center gap-2.5">
+          <i data-lucide="calendar-clock" class="w-7 h-7 text-purple-300"></i> ตารางล่าบอส / กิจกรรมกิลด์
+        </h2>
+      </div>
+      <div id="schedule-list" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== 8. ADMIN PANEL VIEW ==================== -->
+    <section id="view-admin" class="view-section space-y-6">
+      <div class="mb-2">
+        <button onclick="switchView('home')" class="inline-flex items-center gap-1.5 text-xs text-sky-300 hover:text-white mb-2 cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับหน้าหลัก
+        </button>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white flex items-center gap-2.5">
+          <i data-lucide="shield-alert" class="w-7 h-7 text-amber-300"></i> ระบบจัดการสำหรับแอดมิน (Admin Panel)
+        </h2>
+      </div>
+
+      <!-- Lock Screen -->
+      <div id="admin-lock-screen" class="nexus-panel p-8 sm:p-12 flex flex-col items-center justify-center text-center space-y-4">
+        <div class="w-16 h-16 bg-amber-400/15 border border-amber-300/40 text-amber-300 flex items-center justify-center rounded-xl">
+          <i data-lucide="lock" class="w-7 h-7"></i>
+        </div>
+        <div>
+          <h3 class="text-xl font-bold text-white">หน้านี้ถูกล็อกด้วยรหัสผ่าน</h3>
+          <p class="text-xs sm:text-sm text-indigo-200/75 mt-1">กรุณากรอกรหัสผ่านแอดมินเพื่อตั้งเป้า Softcap, อนุมัติใบลา และจัดการข้อมูลสมาชิก</p>
+        </div>
+        <form onsubmit="unlockAdmin(event)" class="w-full max-w-xs space-y-3">
+          <input type="password" id="admin-pw-input" placeholder="กรอกรหัสผ่านแอดมิน..." class="nexus-input w-full px-4 py-2.5 text-sm text-center">
+          <button type="submit" class="nexus-btn w-full py-2.5 text-sm font-bold cursor-pointer">เข้าสู่ระบบแอดมิน</button>
+        </form>
+        <p id="admin-pw-err" class="hidden text-xs font-medium text-red-300">รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</p>
+      </div>
+
+      <!-- Unlocked Admin Content -->
+      <div id="admin-content" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 nexus-panel p-4">
+          <div class="flex items-center gap-2 text-sm text-emerald-300 font-semibold">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i> ปลดล็อกโหมดแอดมินแล้ว
+          </div>
+          <button onclick="lockAdmin()" class="px-4 py-1.5 bg-red-500/15 hover:bg-red-500/25 text-xs text-red-300 border border-red-400/40 font-semibold cursor-pointer flex items-center gap-1.5 rounded-lg">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i> ล็อกระบบแอดมิน
+          </button>
+        </div>
+
+        <!-- 1. Set Softcap Target -->
+        <div class="nexus-panel p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white border-b border-sky-300/20 pb-2">1. ตั้งเป้าเกณฑ์ Softcap กิลด์ (เทียบอัตโนมัติเมื่อสมาชิกส่งข้อมูล)</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs text-indigo-200 mb-1">ATK / MATK ขั้นต่ำ</label>
+              <input type="number" id="admin-sc-atk" value="5500" class="nexus-input w-full px-3 py-2 text-sm text-center font-mono">
+            </div>
+            <div>
+              <label class="block text-xs text-indigo-200 mb-1">Max HP ขั้นต่ำ</label>
+              <input type="number" id="admin-sc-hp" value="130000" class="nexus-input w-full px-3 py-2 text-sm text-center font-mono">
+            </div>
+            <div>
+              <label class="block text-xs text-indigo-200 mb-1">DEF / MDEF ขั้นต่ำ</label>
+              <input type="number" id="admin-sc-def" value="1600" class="nexus-input w-full px-3 py-2 text-sm text-center font-mono">
+            </div>
+            <div>
+              <label class="block text-xs text-indigo-200 mb-1">PEN / RED (%) ขั้นต่ำ</label>
+              <input type="number" id="admin-sc-pen" value="35" class="nexus-input w-full px-3 py-2 text-sm text-center font-mono">
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <div class="flex items-center gap-2">
+              <label class="text-xs sm:text-sm text-indigo-200">เกณฑ์ผ่านรวม (%):</label>
+              <input type="number" id="admin-sc-target" min="1" max="100" value="80" class="nexus-input w-20 px-3 py-1.5 text-sm text-center font-mono">
+            </div>
+            <button onclick="saveAdminSoftcapTarget()" class="nexus-btn px-5 py-2 text-xs sm:text-sm font-bold cursor-pointer">บันทึกเป้าและคำนวณใหม่</button>
+          </div>
+        </div>
+
+        <!-- 2. Auto Softcap Summary -->
+        <div class="nexus-panel p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-300/20 pb-2">
+            <h3 class="text-lg font-bold text-white">2. สรุปผล Softcap สมาชิกอัตโนมัติ (เทียบตามเป้าข้อ 1)</h3>
+            <span class="text-xs text-sky-300">คำนวณอัตโนมัติเมื่อมีการส่งข้อมูลหรือเปลี่ยนเป้า</span>
+          </div>
+          <div id="admin-softcap-summary" class="grid grid-cols-3 gap-3 text-center"></div>
+          <div id="admin-softcap-list" class="space-y-3"></div>
+        </div>
+
+        <!-- 3. Manage WoE Absences -->
+        <div class="nexus-panel p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white border-b border-sky-300/20 pb-2">3. รายชื่อคนลาวอ &amp; อนุมัติใบลา</h3>
+          <div id="admin-leave-list" class="space-y-3"></div>
+        </div>
+
+        <!-- 4. Manage Guild Members (Add / Kick) -->
+        <div class="nexus-panel p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-300/20 pb-2">
+            <h3 class="text-lg font-bold text-white">4. จัดการสมาชิกกิลด์ (เพิ่มคนเข้า / เตะออก)</h3>
+            <span class="text-xs text-sky-300">จำนวนสมาชิกปัจจุบัน: <strong id="admin-member-count">0</strong> คน</span>
+          </div>
+
+          <!-- Add Member Form -->
+          <form onsubmit="addGuildMember(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 bg-[#0B0E1A]/50 border border-sky-300/20 p-3.5 rounded-lg">
+            <input type="text" id="admin-add-code" maxlength="3" required placeholder="รหัส (เช่น 081)" class="nexus-input px-3 py-2 text-xs sm:text-sm font-mono text-center">
+            <input type="text" id="admin-add-name" required placeholder="ชื่อในเกม *" class="nexus-input px-3 py-2 text-xs sm:text-sm lg:col-span-2">
+            <select id="admin-add-job" class="nexus-input px-3 py-2 text-xs sm:text-sm">
+              <option value="Sniper">Sniper</option>
+              <option value="High Wizard">High Wizard</option>
+              <option value="Lord Knight">Lord Knight</option>
+              <option value="Paladin">Paladin</option>
+              <option value="High Priest">High Priest</option>
+              <option value="Assassin Cross">Assassin Cross</option>
+              <option value="Stalker">Stalker</option>
+              <option value="Bard/Gypsy">Bard/Gypsy</option>
+              <option value="Summoner [M]">Summoner [M]</option>
+              <option value="Summoner [P]">Summoner [P]</option>
+            </select>
+            <input type="text" id="admin-add-score" placeholder="พลังรบ (เช่น 150,000)" class="nexus-input px-3 py-2 text-xs sm:text-sm">
+            <button type="submit" class="nexus-btn px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer">+ เพิ่มสมาชิก</button>
+          </form>
+
+          <!-- Member List with Kick Button -->
+          <div id="admin-member-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- 5. Auction Data Parser (Moved into Admin Panel) -->
+        <div class="nexus-panel p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-300/20 pb-2">
+            <h3 class="text-lg font-bold text-white">5. แก้ไขข้อมูลดิบสรุปประมูล (Auction Parser)</h3>
+            <span class="text-xs text-sky-300">ย้ายมารวมจัดการในหน้าแอดมินแล้ว</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="loadAuctionRawIntoTextarea()" class="px-3 py-2 bg-[#161B33] hover:bg-[#1e2647] text-xs text-indigo-100 border border-sky-300/25 cursor-pointer rounded">โหลดข้อมูลปัจจุบัน</button>
+            <button onclick="convertAuctionTextareaThai()" class="px-3 py-2 bg-sky-400/20 hover:bg-sky-400/30 text-xs text-sky-200 border border-sky-300/35 font-medium cursor-pointer flex items-center gap-1.5 rounded">
+              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> แปลงคำไทยเป็นตัวเลข
+            </button>
+            <button onclick="applyAuctionRawParser()" class="nexus-btn px-4 py-2 text-xs font-bold cursor-pointer">ประมวลผลและอัปเดต</button>
+          </div>
+          <textarea id="auc-raw-input" rows="12" class="nexus-input w-full p-4 text-xs sm:text-sm font-mono"></textarea>
+        </div>
+
+        <!-- 6. GVG Party Manager (Added into Admin Panel) -->
+        <div class="nexus-panel p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-300/20 pb-2">
+            <h3 class="text-lg font-bold text-white">6. จัดปาตี้วอ (GVG Party Manager)</h3>
+            <span class="text-xs text-sky-300">แก้ไขแล้วอัปเดตหน้าจัดตี้ GVG ทันที</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 bg-[#0B0E1A]/50 border border-sky-300/20 p-3.5 rounded-lg">
+            <div>
+              <label class="block text-[11px] text-indigo-200 mb-1">สนาม</label>
+              <select id="admin-party-field" onchange="loadAdminPartySlot()" class="nexus-input w-full px-2.5 py-2 text-xs sm:text-sm">
+                <option value="main">Main Field</option>
+                <option value="sub">Sub Field</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-indigo-200 mb-1">ปาตี้</label>
+              <select id="admin-party-index" onchange="loadAdminPartySlot()" class="nexus-input w-full px-2.5 py-2 text-xs sm:text-sm">
+                <option value="0">ปาตี้ 1</option>
+                <option value="1">ปาตี้ 2</option>
+                <option value="2">ปาตี้ 3</option>
+                <option value="3">ปาตี้ 4</option>
+                <option value="4">ปาตี้ 5</option>
+                <option value="5">ปาตี้ 6</option>
+                <option value="6">ปาตี้ 7</option>
+                <option value="7">ปาตี้ 8</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-indigo-200 mb-1">ช่อง</label>
+              <select id="admin-party-slot" onchange="loadAdminPartySlot()" class="nexus-input w-full px-2.5 py-2 text-xs sm:text-sm">
+                <option value="0">ช่อง 1</option>
+                <option value="1">ช่อง 2</option>
+                <option value="2">ช่อง 3</option>
+                <option value="3">ช่อง 4</option>
+                <option value="4">ช่อง 5</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block text-[11px] text-indigo-200 mb-1">ชื่อในเกม (IGN) — เลือกรายคน</label>
+              <select id="admin-party-name" onchange="onSelectAdminPartyMember(this.value)" class="nexus-input w-full px-3 py-2 text-xs sm:text-sm">
+                <option value="">-- เลือกสมาชิก / ปล่อยว่าง --</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block text-[11px] text-indigo-200 mb-1">อาชีพ</label>
+              <select id="admin-party-job" onchange="document.getElementById('admin-party-role').value = guessRoleByJob(this.value)" class="nexus-input w-full px-3 py-2 text-xs sm:text-sm">
+                <option value="">-- เลือกอาชีพ --</option>
+                <option value="Lord Knight">Lord Knight</option>
+                <option value="Paladin">Paladin</option>
+                <option value="High Wizard">High Wizard</option>
+                <option value="Professor">Professor</option>
+                <option value="Sniper">Sniper</option>
+                <option value="Bard/Gypsy">Bard/Gypsy</option>
+                <option value="High Priest">High Priest</option>
+                <option value="Champion">Champion</option>
+                <option value="Assassin Cross">Assassin Cross</option>
+                <option value="Stalker">Stalker</option>
+                <option value="Mastersmith">Mastersmith</option>
+                <option value="Biochemist">Biochemist</option>
+                <option value="Summoner [M]">Summoner [M]</option>
+                <option value="Summoner [P]">Summoner [P]</option>
+                <option value="Rebellion">Rebellion</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-indigo-200 mb-1">สาย (P/M/S)</label>
+              <select id="admin-party-role" class="nexus-input w-full px-2.5 py-2 text-xs sm:text-sm">
+                <option value="P">P (Physical)</option>
+                <option value="M">M (Magic)</option>
+                <option value="S">S (Support)</option>
+              </select>
+            </div>
+            <div class="flex items-end pb-1">
+              <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-indigo-200 cursor-pointer select-none">
+                <input type="checkbox" id="admin-party-leader" class="w-4 h-4 accent-amber-400">
+                <span>หัวตี้ (★)</span>
+              </label>
+            </div>
+            <div class="lg:col-span-3 flex flex-wrap items-end gap-2">
+              <button type="button" onclick="saveAdminPartySlot()" class="nexus-btn flex-1 px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer">บันทึกช่องนี้</button>
+              <button type="button" onclick="clearAdminPartySlot()" class="px-4 py-2 text-xs sm:text-sm font-semibold bg-red-500/20 hover:bg-red-500/35 text-red-300 border border-red-400/40 rounded cursor-pointer">ตั้งเป็นว่าง</button>
+            </div>
+          </div>
+
+          <div id="admin-party-preview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+          <!-- Unassigned Members (Missing from both Main & Sub Field) -->
+          <div class="bg-[#0B0E1A]/60 border border-amber-300/35 rounded-lg p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs sm:text-sm font-bold text-amber-300 flex items-center gap-2">
+                <i data-lucide="user-x" class="w-4 h-4"></i>
+                <span>สมาชิกที่ยังไม่มีปาตี้ (ขาด <strong id="admin-unassigned-count">0</strong> คน)</span>
+              </div>
+              <span class="text-[11px] text-indigo-200/75">คลิกชื่อเพื่อดึงไปใส่ช่องที่เลือกไว้ด้านบนได้ทันที</span>
+            </div>
+            <div id="admin-unassigned-list" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- 7. Guild Join / Leave History -->
+        <div class="nexus-panel p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-300/20 pb-2">
+            <h3 class="text-lg font-bold text-white">7. ประวัติเข้า-ออกกิลด์</h3>
+            <span class="text-xs text-sky-300">บันทึกอัตโนมัติเมื่อเพิ่มคนเข้าหรือเตะออก</span>
+          </div>
+          <div id="admin-kick-history" class="space-y-1.5 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Auction Player Detail Modal -->
+  <div id="auc-player-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0B0E1A]/80 backdrop-blur-sm">
+    <div class="nexus-panel border-sky-300/40 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between gap-4 px-6 py-4 bg-[#0B0E1A]/90 border-b border-sky-300/20">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="auc-modal-code" class="px-2.5 py-0.5 bg-sky-400/15 text-sky-300 font-mono font-bold text-sm border border-sky-300/30 shrink-0"></span>
+            <h3 id="auc-modal-name" class="text-lg sm:text-xl font-bold text-white truncate"></h3>
+          </div>
+          <p id="auc-modal-sub" class="text-xs text-indigo-200/70 mt-1"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 bg-red-500/20 border border-red-400/60 text-red-200 text-xs font-bold">
+            <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-red-300"></i> ห้ามกดหน้า ALL
+          </span>
+          <button onclick="closeAuctionPlayerModal()" class="text-indigo-200/70 hover:text-white p-2 hover:bg-white/10 transition cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="auc-modal-body" class="p-6 overflow-y-auto space-y-4 flex-1"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 bg-[#0B0E1A]/90 border-t border-sky-300/20">
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+          <input type="checkbox" id="auc-modal-delivered" class="w-4 h-4 accent-emerald-400">
+          <span class="text-sm font-medium text-emerald-300">รับของครบแล้ว / ส่งของแล้ว</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="nexus-card px-4 py-3 flex items-center gap-3 max-w-sm border-sky-300/50">
+      <div class="w-8 h-8 bg-sky-400/20 text-sky-300 flex items-center justify-center shrink-0">
+        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+      </div>
+      <div class="text-xs sm:text-sm">
+        <div id="toast-msg" class="font-semibold text-white">ดำเนินการเรียบร้อย</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STATE & MOCK DATA ====================
+    const AUC_PARSER_PASSWORD = '0986982052';
+    let isAucParserUnlocked = false;
+    let isAdminUnlocked = false;
+    let softcapTargetPercent = 80;
+    let softcapTargets = {
+      atk: 5500,
+      hp: 130000,
+      def: 1600,
+      pen: 35
+    };
+    const AUC_DEFAULT_RAW = `[ Card ]
+ === การ์ด ===
+080 : หน้า 1 อันที่หนึ่ง - หน้า 1 อันที่หนึ่ง = 1 กล่อง
+047 : หน้า 1 อันที่สอง - หน้า 1 อันที่สอง = 1 กล่อง
+048 : หน้า 1 อันที่สาม - หน้า 1 อันที่สาม = 1 กล่อง
+054 : หน้า 1 อันที่สี่ - หน้า 1 อันที่สี่ = 1 กล่อง
+056 : หน้า 2 อันที่หนึ่ง - หน้า 2 อันที่หนึ่ง = 1 กล่อง
+057 : หน้า 2 อันที่สอง - หน้า 2 อันที่สอง = 1 กล่อง
+014 : หน้า 2 อันที่สาม - หน้า 2 อันที่สาม = 1 กล่อง
+030 : หน้า 2 อันที่สี่ - หน้า 2 อันที่สี่ = 1 กล่อง
+040 : หน้า 3 อันที่หนึ่ง - หน้า 3 อันที่หนึ่ง = 1 กล่อง
+064 : หน้า 3 อันที่สอง - หน้า 3 อันที่สอง = 1 กล่อง
+=== จิ๊กซอว์บอส ===
+065 : หน้า 3 อันที่สาม - หน้า 3 อันที่สาม = 1 กล่อง
+057 : หน้า 3 อันที่สี่ - หน้า 3 อันที่สี่ = 1 กล่อง
+005 : หน้า 4 อันที่หนึ่ง - หน้า 4 อันที่หนึ่ง = 1 กล่อง
+014 : หน้า 4 อันที่สอง - หน้า 4 อันที่สาม = 2 กล่อง
+=== ขาว ===
+073 : หน้า 1 อันที่หนึ่ง - หน้า 1 อันที่สี่ = 4 กล่อง
+014 : หน้า 2 อันที่หนึ่ง - หน้า 2 อันที่สี่ = 4 กล่อง
+030 : หน้า 3 อันที่หนึ่ง - หน้า 3 อันที่สี่ = 4 กล่อง
+040 : หน้า 4 อันที่หนึ่ง - หน้า 4 อันที่สี่ = 4 กล่อง
+049 : หน้า 5 อันที่หนึ่ง - หน้า 5 อันที่สี่ = 4 กล่อง
+065 : หน้า 6 อันที่หนึ่ง - หน้า 6 อันที่สี่ = 4 กล่อง
+002 : หน้า 7 อันที่หนึ่ง - หน้า 7 อันที่สี่ = 4 กล่อง
+005 : หน้า 8 อันที่หนึ่ง - หน้า 8 อันที่สี่ = 4 กล่อง
+007 : หน้า 9 อันที่หนึ่ง - หน้า 9 อันที่สี่ = 4 กล่อง
+018 : หน้า 10 อันที่หนึ่ง - หน้า 10 อันที่สี่ = 4 กล่อง
+028 : หน้า 11 อันที่หนึ่ง - หน้า 11 อันที่สี่ = 4 กล่อง
+047 : หน้า 12 อันที่หนึ่ง - หน้า 12 อันที่สี่ = 4 กล่อง
+077 : หน้า 13 อันที่หนึ่ง - หน้า 13 อันที่สี่ = 4 กล่อง
+039 : หน้า 14 อันที่หนึ่ง - หน้า 14 อันที่สี่ = 4 กล่อง
+041 : หน้า 15 อันที่หนึ่ง - หน้า 15 อันที่สี่ = 4 กล่อง
+046 : หน้า 16 อันที่หนึ่ง - หน้า 16 อันที่สี่ = 4 กล่อง
+048 : หน้า 17 อันที่หนึ่ง - หน้า 17 อันที่สี่ = 4 กล่อง
+054 : หน้า 18 อันที่หนึ่ง - หน้า 18 อันที่สี่ = 4 กล่อง
+056 : หน้า 19 อันที่หนึ่ง - หน้า 19 อันที่สี่ = 4 กล่อง
+057 : หน้า 20 อันที่หนึ่ง - หน้า 20 อันที่สี่ = 4 กล่อง
+064 : หน้า 21 อันที่หนึ่ง - หน้า 21 อันที่สี่ = 4 กล่อง
+068 : หน้า 22 อันที่หนึ่ง - หน้า 22 อันที่สี่ = 4 กล่อง
+072 : หน้า 23 อันที่หนึ่ง - หน้า 23 อันที่สอง = 2 กล่อง
+=== แดงดำ ===
+080 : หน้า 23 อันที่สาม - หน้า 25 อันที่สอง = 8 กล่อง
+073 : หน้า 25 อันที่สาม - หน้า 27 อันที่สอง = 8 กล่อง
+014 : หน้า 27 อันที่สาม - หน้า 29 อันที่สอง = 8 กล่อง
+030 : หน้า 29 อันที่สาม - หน้า 31 อันที่สอง = 8 กล่อง
+040 : หน้า 31 อันที่สาม - หน้า 33 อันที่สอง = 8 กล่อง
+049 : หน้า 33 อันที่สาม - หน้า 35 อันที่สอง = 8 กล่อง
+065 : หน้า 35 อันที่สาม - หน้า 37 อันที่สอง = 8 กล่อง
+015 : หน้า 37 อันที่สาม - หน้า 39 อันที่สอง = 8 กล่อง
+016 : หน้า 39 อันที่สาม - หน้า 41 อันที่สอง = 8 กล่อง
+029 : หน้า 41 อันที่สาม - หน้า 43 อันที่สอง = 8 กล่อง
+002 : หน้า 43 อันที่สาม - หน้า 45 อันที่สอง = 8 กล่อง
+007 : หน้า 45 อันที่สาม - หน้า 47 อันที่สอง = 8 กล่อง
+018 : หน้า 47 อันที่สาม - หน้า 49 อันที่สอง = 8 กล่อง
+028 : หน้า 49 อันที่สาม - หน้า 51 อันที่สอง = 8 กล่อง
+047 : หน้า 51 อันที่สาม - หน้า 53 อันที่สอง = 8 กล่อง
+048 : หน้า 53 อันที่สาม - หน้า 55 อันที่สอง = 8 กล่อง
+033 : หน้า 55 อันที่สาม - หน้า 57 อันที่สอง = 8 กล่อง
+041 : หน้า 57 อันที่สาม - หน้า 59 อันที่สอง = 8 กล่อง
+035 : หน้า 59 อันที่สาม - หน้า 61 อันที่สอง = 8 กล่อง
+025 : หน้า 61 อันที่สาม - หน้า 63 อันที่สอง = 8 กล่อง
+=== Astrocore ฟ้าใหญ่ ===
+077 : หน้า 1 อันที่หนึ่ง - หน้า 1 อันที่สอง = 2 กล่อง
+030 : หน้า 1 อันที่สาม - หน้า 1 อันที่สี่ = 2 กล่อง
+065 : หน้า 2 อันที่หนึ่ง - หน้า 2 อันที่สอง = 2 กล่อง
+073 : หน้า 2 อันที่สาม - หน้า 2 อันที่สี่ = 2 กล่อง
+004 : หน้า 3 อันที่หนึ่ง - หน้า 3 อันที่สอง = 2 กล่อง
+=== Astrocore แดงใหญ่ ===
+030 : หน้า 3 อันที่สาม - หน้า 3 อันที่สี่ = 2 กล่อง
+065 : หน้า 4 อันที่หนึ่ง - หน้า 4 อันที่สอง = 2 กล่อง
+073 : หน้า 4 อันที่สาม - หน้า 4 อันที่สี่ = 2 กล่อง
+004 : หน้า 5 อันที่หนึ่ง - หน้า 5 อันที่สอง = 2 กล่อง
+029 : หน้า 5 อันที่สาม - หน้า 5 อันที่สี่ = 2 กล่อง
+=== Astrocore ฟ้าเล็ก ===
+064 : หน้า 6 อันที่หนึ่ง - หน้า 6 อันที่สอง = 2 กล่อง
+065 : หน้า 6 อันที่สาม - หน้า 6 อันที่สี่ = 2 กล่อง
+072 : หน้า 7 อันที่หนึ่ง - หน้า 7 อันที่สอง = 2 กล่อง
+073 : หน้า 7 อันที่สาม - หน้า 7 อันที่สี่ = 2 กล่อง
+077 : หน้า 8 อันที่หนึ่ง - หน้า 8 อันที่สอง = 2 กล่อง
+=== Astrocore แดงเล็ก ===
+065 : หน้า 8 อันที่สาม - หน้า 8 อันที่สี่ = 2 กล่อง
+072 : หน้า 9 อันที่หนึ่ง - หน้า 9 อันที่สอง = 2 กล่อง
+073 : หน้า 9 อันที่สาม - หน้า 9 อันที่สี่ = 2 กล่อง
+004 : หน้า 10 อันที่หนึ่ง - หน้า 10 อันที่สอง = 2 กล่อง
+029 : หน้า 10 อันที่สาม - หน้า 10 อันที่สี่ = 2 กล่อง
+Online Player:
+002 - AULARiS | ขาว, แดงดำ
+004 - MONGKOL | Astrocore ฟ้าใหญ่, Astrocore แดงใหญ่, Astrocore แดงเล็ก
+005 - JerryM | จิ๊กซอว์บอส, ขาว
+007 - KJ✩JerNシ | ขาว, แดงดำ
+014 - กลางคืน | การ์ด, จิ๊กซอว์บอส, ขาว, แดงดำ
+015 - ปิติปิวปิ่ววิววิ่ว | แดงดำ
+016 - กัปตันเอง | แดงดำ
+018 - Over | ขาว, แดงดำ
+025 - BluEEYE | แดงดำ
+028 - ไอกาย | ขาว, แดงดำ
+029 - TmOstT | แดงดำ, Astrocore แดงใหญ่, Astrocore แดงเล็ก
+030 - 13O6 | การ์ด, ขาว, แดงดำ, Astrocore ฟ้าใหญ่, Astrocore แดงใหญ่
+033 - โจ๊กเอง | แดงดำ
+035 - Fred | แดงดำ
+039 - น้องเจเอง | ขาว
+040 - JATE | การ์ด, ขาว, แดงดำ
+041 - NongJimm | ขาว, แดงดำ
+046 - ขนมปังปิ้ง | ขาว
+047 - LUXAS | การ์ด, ขาว, แดงดำ
+048 - Harmonic | การ์ด, ขาว, แดงดำ
+049 - MIFFY | ขาว, แดงดำ
+054 - ฉลามภัทร彡 | การ์ด, ขาว
+056 - เมงเยสีหตู | การ์ด, ขาว
+057 - ไหฉันมีขนาดหยี่ | การ์ด, จิ๊กซอว์บอส, ขาว
+064 - อุด้ง888 | การ์ด, ขาว, Astrocore ฟ้าเล็ก
+065 - Adachi | จิ๊กซอว์บอส, ขาว, แดงดำ, Astrocore ฟ้าใหญ่, Astrocore แดงใหญ่, Astrocore ฟ้าเล็ก, Astrocore แดงเล็ก
+068 - lArThUrl | ขาว
+072 - JohnnyX | ขาว, Astrocore ฟ้าเล็ก, Astrocore แดงเล็ก
+073 - Ragnos | ขาว, แดงดำ, Astrocore ฟ้าใหญ่, Astrocore แดงใหญ่, Astrocore ฟ้าเล็ก, Astrocore แดงเล็ก
+077 - ทัชชี่ | ขาว, Astrocore ฟ้าใหญ่, Astrocore ฟ้าเล็ก
+080 - สนิมดำ | การ์ด, แดงดำ`;
+
+    const AUC_CATEGORY_ORDER = [
+      'การ์ด', 'จิ๊กซอว์บอส', 'ขาว', 'แดงดำ',
+      'Astrocore ฟ้าใหญ่', 'Astrocore แดงใหญ่', 'Astrocore ฟ้าเล็ก', 'Astrocore แดงเล็ก'
+    ];
+    const AUC_MAIN_GROUP_ORDER = ['CARD', 'FEATHER', 'ASTROCORE'];
+    const AUC_GROUP_META = {
+      CARD: { label: 'CARD', desc: 'การ์ด & จิ๊กซอว์บอส', headerClass: 'bg-purple-500/15 text-purple-200', badgeClass: 'bg-purple-500/15 text-purple-200 border-purple-400/35' },
+      FEATHER: { label: 'FEATHER', desc: 'ขนขาว & ขนแดงดำ', headerClass: 'bg-rose-500/15 text-rose-200', badgeClass: 'bg-rose-500/15 text-rose-200 border-rose-400/35' },
+      ASTROCORE: { label: 'ASTROCORE', desc: 'ฟ้าใหญ่ / แดงใหญ่ / ฟ้าเล็ก / แดงเล็ก', headerClass: 'bg-sky-500/15 text-sky-200', badgeClass: 'bg-sky-500/15 text-sky-200 border-sky-400/35' },
+      OTHER: { label: 'OTHER', desc: 'หมวดอื่นๆ', headerClass: 'bg-slate-500/15 text-slate-200', badgeClass: 'bg-slate-500/15 text-slate-200 border-slate-400/35' }
+    };
+
+    let auctionState = { players: {}, entries: [], rawText: AUC_DEFAULT_RAW };
+    let aucModalCode = null;
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const memberHistory = [
+      { type: 'เข้า', code: '001', name: 'JohnnyX', rank: 'หัวกิล', job: 'Summoner [M]', date: todayIso },
+      { type: 'เข้า', code: '002', name: 'AULARiS', rank: 'รองกิล', job: 'High Wizard', date: todayIso },
+      { type: 'เข้า', code: '004', name: 'MONGKOL', rank: 'ออฟฟิศเซอร์', job: 'High Wizard', date: todayIso },
+      { type: 'เข้า', code: '005', name: 'JerryM', rank: 'ออฟฟิศเซอร์', job: 'High Wizard', date: todayIso },
+      { type: 'เข้า', code: '014', name: 'กลางคืน', rank: 'คอมมานเดอร์', job: 'Paladin', date: todayIso },
+      { type: 'เข้า', code: '030', name: '13O6', rank: 'ออฟฟิศเซอร์', job: 'Bard/Gypsy', date: todayIso },
+      { type: 'เข้า', code: '064', name: 'อุด้ง888', rank: 'คอมมานเดอร์', job: 'Stalker', date: todayIso },
+      { type: 'เข้า', code: '065', name: 'Adachi', rank: 'ออฟฟิศเซอร์', job: 'High Wizard', date: todayIso },
+      { type: 'เข้า', code: '073', name: 'Ragnos', rank: 'ออฟฟิศเซอร์', job: 'Stalker', date: todayIso },
+      { type: 'เข้า', code: '080', name: 'สนิมดำ', rank: 'ออฟฟิศเซอร์', job: 'Summoner [P]', date: todayIso }
+    ];
+
+    const members = [
+      { code: '001', name: 'JohnnyX', rank: 'หัวกิล', job: 'Summoner [M]', score: '185,400', status: 'พร้อมวอ' },
+      { code: '002', name: 'AULARiS', rank: 'รองกิล', job: 'High Wizard', score: '172,100', status: 'พร้อมวอ' },
+      { code: '004', name: 'MONGKOL', rank: 'ออฟฟิศเซอร์', job: 'High Wizard', score: '164,800', status: 'พร้อมวอ' },
+      { code: '005', name: 'JerryM', rank: 'ออฟฟิศเซอร์', job: 'High Wizard', score: '161,200', status: 'พร้อมวอ' },
+      { code: '014', name: 'กลางคืน', rank: 'คอมมานเดอร์', job: 'Paladin', score: '179,500', status: 'พร้อมวอ' },
+      { code: '030', name: '13O6', rank: 'ออฟฟิศเซอร์', job: 'Bard/Gypsy', score: '158,300', status: 'พร้อมวอ' },
+      { code: '064', name: 'อุด้ง888', rank: 'คอมมานเดอร์', job: 'Stalker', score: '169,900', status: 'พร้อมวอ' },
+      { code: '065', name: 'Adachi', rank: 'ออฟฟิศเซอร์', job: 'High Wizard', score: '174,600', status: 'พร้อมวอ' },
+      { code: '073', name: 'Ragnos', rank: 'ออฟฟิศเซอร์', job: 'Stalker', score: '168,200', status: 'ลาวอ' },
+      { code: '080', name: 'สนิมดำ', rank: 'ออฟฟิศเซอร์', job: 'Summoner [P]', score: '171,000', status: 'พร้อมวอ' }
+    ];
+    const memberClasses = ['ทั้งหมด', 'Summoner [M]', 'High Wizard', 'Paladin', 'Bard/Gypsy', 'Stalker', 'Summoner [P]'];
+    let currentMemberClass = 'ทั้งหมด';
+
+    const absences = [
+      { name: 'Ragnos', job: 'Stalker', date: '2026-12-19', reason: 'ติดธุระส่วนตัว', note: 'กลับไม่ทัน 20:00 น.', status: 'อนุมัติแล้ว' }
+    ];
+
+    const softcaps = [
+      { code: '001', name: 'JohnnyX', job: 'Summoner [M]', power: '185,400', atk: '6,850', hp: '162,000', def: '2,100', pen: '48%', progress: 94, status: 'ผ่านเกณฑ์' },
+      { code: '065', name: 'Adachi', job: 'High Wizard', power: '174,600', atk: '6,420', hp: '148,000', def: '1,920', pen: '44%', progress: 88, status: 'ผ่านเกณฑ์' },
+      { code: '005', name: 'JerryM', job: 'High Wizard', power: '161,200', atk: '4,980', hp: '112,000', def: '1,450', pen: '28%', progress: 65, status: 'ไม่ผ่าน' },
+      { code: '014', name: 'กลางคืน', job: 'Paladin', power: '179,500', atk: '3,800', hp: '215,000', def: '2,480', pen: '22%', progress: 85, status: 'รอตรวจ' }
+    ];
+    let currentSoftcapFilter = 'ทั้งหมด';
+
+    function autoFillMemberByCode(raw, prefix) {
+      const clean = String(raw || '').trim().padStart(3, '0');
+      const found = members.find(m => m.code === clean);
+      const hint = document.getElementById(`${prefix}-code-hint`);
+      if (found) {
+        document.getElementById(`${prefix}-name`).value = found.name;
+        const sel = document.getElementById(`${prefix}-class`);
+        if (sel) sel.value = found.job;
+        if (hint) {
+          hint.textContent = `พบสมาชิก #${found.code}: ${found.name} (${found.job})`;
+          hint.classList.remove('hidden');
+        }
+      } else if (hint) {
+        hint.classList.add('hidden');
+      }
+    }
+
+    const parties = [
+      {
+        name: 'ปาตี้ 1', zone: 'Center', p: 0, m: 2, s: 3,
+        slots: [
+          { role: 'M', leader: true, name: 'JohnnyX', job: 'Summoner [M]' },
+          { role: 'M', leader: false, name: 'xcaliburi3z', job: 'High Wizard' },
+          { role: 'S', leader: false, name: 'น้องเจเอง', job: 'Biochemist' },
+          { role: 'S', leader: false, name: 'Jibril', job: 'Bard/Gypsy' },
+          { role: 'S', leader: false, name: 'แครอท', job: 'High Priest' },
+        ]
+      },
+      {
+        name: 'ปาตี้ 2', zone: 'Center', p: 0, m: 2, s: 3,
+        slots: [
+          { role: 'M', leader: true, name: 'Basra123', job: 'Summoner [M]' },
+          { role: 'M', leader: false, name: 'ฉลามภัทร彡', job: 'High Wizard' },
+          { role: 'S', leader: false, name: 'กัปตันเอง', job: 'Biochemist' },
+          { role: 'S', leader: false, name: 'xyzllod', job: 'Bard/Gypsy' },
+          { role: 'S', leader: false, name: 'ปิติปิวปิ่ววิววิ่ว', job: 'High Priest' },
+        ]
+      },
+      {
+        name: 'ปาตี้ 3', zone: 'Center', p: 0, m: 2, s: 3,
+        slots: [
+          { role: 'M', leader: true, name: 'botarez', job: 'Summoner [M]' },
+          { role: 'M', leader: false, name: 'AULARiS', job: 'High Wizard' },
+          { role: 'S', leader: false, name: '8xSup', job: 'Biochemist' },
+          { role: 'S', leader: false, name: 'บักแดง', job: 'Bard/Gypsy' },
+          { role: 'S', leader: false, name: 'JATE', job: 'High Priest' },
+        ]
+      },
+      {
+        name: 'ปาตี้ 4', zone: 'Center', p: 0, m: 2, s: 3,
+        slots: [
+          { role: 'M', leader: true, name: 'DEKU', job: 'Summoner [M]' },
+          { role: 'M', leader: false, name: 'Over', job: 'Professor' },
+          { role: 'S', leader: false, name: 'Fred', job: 'Biochemist' },
+          { role: 'S', leader: false, name: 'BluEEYE', job: 'Bard/Gypsy' },
+          { role: 'S', leader: false, name: 'นมกล่อง', job: 'High Priest' },
+        ]
+      },
+      {
+        name: 'ปาตี้ 5', zone: 'TOP', p: 2, m: 1, s: 2,
+        slots: [
+          { role: 'P', leader: true, name: 'อุด้ง888', job: 'Stalker' },
+          { role: 'P', leader: false, name: 'OasisWorld', job: 'Mastersmith' },
+          { role: 'M', leader: false, name: 'JerryM', job: 'High Wizard' },
+          { role: 'S', leader: false, name: 'haruPpe', job: 'Bard/Gypsy' },
+          { role: 'S', leader: false, name: 'ทัชชี่', job: 'High Priest' },
+        ]
+      },
+      {
+        name: 'ปาตี้ 6', zone: 'TOP', p: 2, m: 1, s: 2,
+        slots: [
+          { role: 'P', leader: true, name: 'ATI3', job: 'Stalker' },
+          { role: 'P', leader: false, name: 'TmOstT', job: 'Lord Knight' },
+          { role: 'M', leader: false, name: 'Adachi', job: 'High Wizard' },
+          { role: 'S', leader: false, name: '๑Take๑damage๑', job: 'Bard/Gypsy' },
+          { role: 'S', leader: false, name: 'KJ✩JerNシ', job: 'High Priest' },
+        ]
+      },
+      {
+        name: 'ปาตี้ 7', zone: 'BOTTOM', p: 2, m: 1, s: 2,
+        slots: [
+          { role: 'P', leader: true, name: 'GodFather', job: 'Sniper' },
+          { role: 'P', leader: false, name: 'Ragnos', job: 'Stalker' },
+          { role: 'M', leader: false, name: 'MONGKOL', job: 'High Wizard' },
+          { role: 'S', leader: false, name: 'เบงเยสีหตู', job: 'Bard/Gypsy' },
+          { role: 'S', leader: false, name: 'พระสิว่ะ', job: 'High Priest' },
+        ]
+      },
+      {
+        name: 'ปาตี้ 8', zone: 'BOTTOM', p: 2, m: 1, s: 2,
+        slots: [
+          { role: 'P', leader: true, name: 'Harmonic', job: 'Sniper' },
+          { role: 'P', leader: false, name: 'lArThUrl', job: 'Assassin Cross' },
+          { role: 'M', leader: false, name: 'LUXAS', job: 'High Wizard' },
+          { role: 'S', leader: false, name: 'ไหฉันมีขนาดหยี่', job: 'Bard/Gypsy' },
+          { role: 'S', leader: false, name: 'MIFFY', job: 'High Priest' },
+        ]
+      }
+    ];
+    let currentPartyZone = 'ทั้งหมด';
+    let currentPartyField = 'main';
+    let isPartyLightTheme = false;
+
+    const subParties = [
+      {
+        name: 'ปาตี้ 1', zone: '', p: 1, m: 1, s: 3,
+        slots: [
+          { role: 'P', leader: true, name: 'Blacklicy', job: 'Lord Knight' },
+          { role: 'M', leader: false, name: 'Disz', job: 'Summoner [M]' },
+          { role: 'S', leader: false, name: 'Amethyst', job: 'Biochemist' },
+          { role: 'S', leader: false, name: 'Oatz', job: 'Bard/Gypsy' },
+          { role: 'S', leader: false, name: 'โจ๊กเอง', job: 'High Priest' },
+        ]
+      },
+      {
+        name: 'ปาตี้ 2', zone: '', p: 1, m: 1, s: 3,
+        slots: [
+          { role: 'P', leader: true, name: 'เล่นคุณ', job: 'Lord Knight' },
+          { role: 'M', leader: false, name: 'Lemonnade', job: 'High Wizard' },
+          { role: 'S', leader: false, name: 'พระถังทำหยัง', job: 'Biochemist' },
+          { role: 'S', leader: false, name: '13O6', job: 'Bard/Gypsy' },
+          { role: 'S', leader: false, name: 'ขนมปังปิ้ง', job: 'High Priest' },
+        ]
+      },
+      {
+        name: 'ปาตี้ 3', zone: '', p: 1, m: 1, s: 3,
+        slots: [
+          { role: 'P', leader: true, name: 'BigBigTH', job: 'Summoner [P]' },
+          { role: 'M', leader: false, name: 'MamypokO', job: 'High Wizard' },
+          { role: 'S', leader: false, name: 'ไอกาย', job: 'Biochemist' },
+          { role: 'S', leader: false, name: 'Bestmao', job: 'Bard/Gypsy' },
+          { role: 'S', leader: false, name: 'Daonuea', job: 'High Priest' },
+        ]
+      },
+      {
+        name: 'ปาตี้ 4', zone: '', p: 1, m: 1, s: 3,
+        slots: [
+          { role: 'P', leader: true, name: 'NongJimm', job: 'Lord Knight' },
+          { role: 'M', leader: false, name: 'KIRINz', job: 'High Wizard' },
+          { role: 'S', leader: false, name: 'น้องนุ้ย', job: 'Biochemist' },
+          { role: 'S', leader: false, name: 'chocoReeto', job: 'High Priest' },
+          { role: 'S', leader: false, name: 'น้องบันนี่', job: 'High Priest' },
+        ]
+      },
+      {
+        name: 'ปาตี้ 5', zone: '', p: 1, m: 1, s: 3,
+        slots: [
+          { role: 'P', leader: true, name: 'กลางคืน', job: 'Paladin' },
+          { role: 'M', leader: false, name: 'อากาเนะ', job: 'High Wizard' },
+          { role: 'S', leader: false, name: 'Skarn', job: 'Biochemist' },
+          { role: 'S', leader: false, name: 'zMiliMz', job: 'Bard/Gypsy' },
+          { role: 'S', leader: false, name: 'MarineZ', job: 'High Priest' },
+        ]
+      },
+      {
+        name: 'ปาตี้ 6', zone: '', p: 1, m: 0, s: 3,
+        slots: [
+          { role: 'P', leader: true, name: 'สนิมดำ', job: 'Summoner [P]' },
+          { role: 'S', leader: false, name: 'INFJ', job: '' },
+          { empty: true, label: '3 ว่าง' },
+          { role: 'S', leader: false, name: 'BobLoot', job: 'High Priest' },
+          { role: 'S', leader: false, name: 'BiGbApE', job: 'High Priest' },
+        ]
+      },
+      {
+        name: 'ปาตี้ 7', zone: '', p: 2, m: 0, s: 2,
+        slots: [
+          { role: 'P', leader: true, name: 'โห่อะไรวะคนไทย', job: 'Rebellion' },
+          { role: 'P', leader: false, name: 'CHOPHEE', job: 'Paladin' },
+          { empty: true, label: '3 ว่าง' },
+          { role: 'S', leader: false, name: 'Mhoo', job: 'Bard/Gypsy' },
+          { role: 'S', leader: false, name: 'Adsoss', job: 'High Priest' },
+        ]
+      },
+      {
+        name: 'ปาตี้ 8', zone: '', p: 0, m: 0, s: 0,
+        slots: [
+          { empty: true, label: '1 ว่าง' },
+          { empty: true, label: '2 ว่าง' },
+          { empty: true, label: '3 ว่าง' },
+          { empty: true, label: '4 ว่าง' },
+          { empty: true, label: '5 ว่าง' },
+        ]
+      }
+    ];
+
+    const schedules = [
+      { tag: 'GUILD WAR', time: '20:00 น.', day: 'ทุกวันเสาร์ - อาทิตย์', title: 'War of Emperium / GVG', desc: 'นัดรวมพลใน Discord 19:30 น. เพื่อแบ่งปาร์ตี้และเช็คความพร้อม', joined: true },
+      { tag: 'MVP HUNT', time: '21:30 น.', day: 'วันจันทร์ - ศุกร์', title: 'Guild MVP & Mini Boss Hunt', desc: 'ตั้งตี้ล่าบอสประจำวัน เก็บของเข้ากองกลางและลงประมูลกิลด์', joined: false },
+      { tag: 'DUNGEON', time: '20:30 น.', day: 'วันพุธ', title: 'Time-Space Anomaly', desc: 'ลงดันเจี้ยนกิลด์พร้อมกันเพื่อรับโบนัสแต้มประมูลและ Feather', joined: false },
+      { tag: 'EVENT', time: '19:00 น.', day: 'วันศุกร์', title: 'Guild Hunt & Quiz', desc: 'กิจกรรมเก็บเควสกิลด์ประจำสัปดาห์และรับรางวัลพิเศษ', joined: false }
+    ];
+
+    // ==================== NAVIGATION & UI HELPERS ====================
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById(`view-${viewId}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.nav === viewId);
+      });
+      if (viewId === 'admin') {
+        updateAdminUI();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function updateAdminUI() {
+      const lock = document.getElementById('admin-lock-screen');
+      const content = document.getElementById('admin-content');
+      if (lock && content) {
+        lock.classList.toggle('hidden', isAdminUnlocked);
+        content.classList.toggle('hidden', !isAdminUnlocked);
+      }
+      if (isAdminUnlocked) {
+        const inp = document.getElementById('admin-sc-target');
+        if (inp) inp.value = softcapTargetPercent;
+        const atkEl = document.getElementById('admin-sc-atk');
+        const hpEl = document.getElementById('admin-sc-hp');
+        const defEl = document.getElementById('admin-sc-def');
+        const penEl = document.getElementById('admin-sc-pen');
+        if (atkEl) atkEl.value = softcapTargets.atk;
+        if (hpEl) hpEl.value = softcapTargets.hp;
+        if (defEl) defEl.value = softcapTargets.def;
+        if (penEl) penEl.value = softcapTargets.pen;
+        renderAdminLists();
+        loadAdminPartySlot();
+      }
+    }
+    function parseStatNum(val) {
+      return Number(String(val || '0').replace(/[^\d.]/g, '')) || 0;
+    }
+
+    function evaluateSoftcap(atkVal, hpVal, defVal, penVal) {
+      const atk = parseStatNum(atkVal);
+      const hp = parseStatNum(hpVal);
+      const def = parseStatNum(defVal);
+      const pen = parseStatNum(penVal);
+
+      const ratios = [
+        softcapTargets.atk > 0 ? Math.min(100, (atk / softcapTargets.atk) * 100) : 100,
+        softcapTargets.hp > 0 ? Math.min(100, (hp / softcapTargets.hp) * 100) : 100,
+        softcapTargets.def > 0 ? Math.min(100, (def / softcapTargets.def) * 100) : 100,
+        softcapTargets.pen > 0 ? Math.min(100, (pen / softcapTargets.pen) * 100) : 100
+      ];
+      const progress = Math.round(ratios.reduce((a, b) => a + b, 0) / ratios.length);
+      const status = progress >= softcapTargetPercent ? 'ผ่านเกณฑ์' : 'ไม่ผ่าน';
+      return { progress, status };
+    }
+
+    function saveAdminSoftcapTarget() {
+      const atk = parseInt(document.getElementById('admin-sc-atk').value, 10) || 0;
+      const hp = parseInt(document.getElementById('admin-sc-hp').value, 10) || 0;
+      const def = parseInt(document.getElementById('admin-sc-def').value, 10) || 0;
+      const pen = parseInt(document.getElementById('admin-sc-pen').value, 10) || 0;
+      const val = parseInt(document.getElementById('admin-sc-target').value, 10);
+
+      softcapTargets = { atk, hp, def, pen };
+      if (!isNaN(val) && val >= 1 && val <= 100) {
+        softcapTargetPercent = val;
+      }
+
+      // คำนวณและเทียบเกณฑ์ใหม่ให้ทุกคนที่ส่ง Softcap แล้ว
+      softcaps.forEach(s => {
+        const res = evaluateSoftcap(s.atk, s.hp, s.def, s.pen);
+        s.progress = res.progress;
+        s.status = res.status;
+      });
+
+      const disp = document.getElementById('sc-target-display');
+      if (disp) disp.textContent = `${softcapTargetPercent}%`;
+      renderSoftcaps();
+      renderAdminLists();
+      showToast(`บันทึกเป้าใหม่และคำนวณสรุป Softcap ทั้งหมดแล้ว (${softcapTargetPercent}%)`);
+    }
+
+    function lockAdmin() {
+      isAdminUnlocked = false;
+      updateAdminUI();
+      showToast('ล็อกระบบแอดมินแล้ว');
+    }
+
+    function unlockAdmin(e) {
+      if (e) e.preventDefault();
+      const inp = document.getElementById('admin-pw-input');
+      const err = document.getElementById('admin-pw-err');
+      if (inp && inp.value === AUC_PARSER_PASSWORD) {
+        isAdminUnlocked = true;
+        if (err) err.classList.add('hidden');
+        inp.value = '';
+        updateAdminUI();
+        showToast('ปลดล็อกโหมดแอดมินแล้ว');
+      } else {
+        if (err) err.classList.remove('hidden');
+        showToast('รหัสผ่านแอดมินไม่ถูกต้อง');
+      }
+    }
+
+    function renderAdminLists() {
+      const scSummary = document.getElementById('admin-softcap-summary');
+      const scList = document.getElementById('admin-softcap-list');
+
+      // คำนวณและสรุปผลเทียบกับเป้าปัจจุบันให้อัตโนมัติทุกครั้งที่แสดงผล
+      const evaluated = softcaps.map(s => {
+        const res = evaluateSoftcap(s.atk, s.hp, s.def, s.pen);
+        return { ...s, progress: res.progress, status: res.status };
+      });
+      const missingMembers = members.filter(m => !softcaps.some(s => s.name === m.name || (s.code && s.code === m.code)));
+      const passCount = evaluated.filter(x => x.status === 'ผ่านเกณฑ์').length;
+      const failCount = evaluated.filter(x => x.status === 'ไม่ผ่าน').length;
+      const missingCount = missingMembers.length;
+
+      if (scSummary) {
+        scSummary.innerHTML = `
+          <div class="bg-emerald-400/10 border border-emerald-300/30 p-3 rounded-lg">
+            <div class="text-xs text-emerald-300">ผ่านเกณฑ์</div>
+            <div class="font-mono text-2xl font-bold text-emerald-300">${passCount}</div>
+          </div>
+          <div class="bg-pink-400/10 border border-pink-300/30 p-3 rounded-lg">
+            <div class="text-xs text-pink-300">ไม่ผ่าน</div>
+            <div class="font-mono text-2xl font-bold text-pink-300">${failCount}</div>
+          </div>
+          <div class="bg-amber-400/10 border border-amber-300/30 p-3 rounded-lg">
+            <div class="text-xs text-amber-300">ยังไม่ส่ง</div>
+            <div class="font-mono text-2xl font-bold text-amber-300">${missingCount}</div>
+          </div>
+        `;
+      }
+
+      if (scList) {
+        const submittedHtml = evaluated.map(s => {
+          const badgeClass = s.status === 'ผ่านเกณฑ์'
+            ? 'bg-emerald-400/15 text-emerald-300 border-emerald-300/40'
+            : 'bg-pink-400/15 text-pink-300 border-pink-300/40';
+          return `
+            <div class="bg-[#0B0E1A]/75 border border-white/10 p-3.5 rounded-lg space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="font-mono text-xs font-bold text-sky-300 mr-1.5">#${s.code || '-'}</span>
+                  <span class="font-bold text-white">${s.name}</span>
+                  <span class="text-xs text-indigo-200/70 ml-1">(${s.job})</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-bold text-sky-300">${s.progress}%</span>
+                  <span class="text-xs px-2.5 py-0.5 border font-semibold ${badgeClass}">${s.status} (อัตโนมัติ)</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-indigo-200/80">
+                <div>ATK: <strong class="text-white">${s.atk}</strong> / ${softcapTargets.atk.toLocaleString('en-US')}</div>
+                <div>HP: <strong class="text-white">${s.hp}</strong> / ${softcapTargets.hp.toLocaleString('en-US')}</div>
+                <div>DEF: <strong class="text-white">${s.def}</strong> / ${softcapTargets.def.toLocaleString('en-US')}</div>
+                <div>PEN: <strong class="text-sky-300">${s.pen}</strong> / ${softcapTargets.pen}%</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const missingHtml = missingMembers.map(m => `
+          <div class="bg-[#0B0E1A]/50 border border-dashed border-amber-300/30 p-3 rounded-lg flex items-center justify-between gap-2">
+            <div>
+              <span class="font-mono text-xs font-bold text-amber-300 mr-1.5">#${m.code}</span>
+              <span class="font-semibold text-white text-sm">${m.name}</span>
+              <span class="text-xs text-indigo-200/70 ml-1">(${m.job})</span>
+            </div>
+            <span class="text-xs px-2.5 py-0.5 border border-amber-300/35 text-amber-300">ยังไม่ส่ง</span>
+          </div>
+        `).join('');
+
+        scList.innerHTML = submittedHtml + missingHtml;
+      }
+      const lvList = document.getElementById('admin-leave-list');
+      if (lvList) {
+        lvList.innerHTML = absences.map((a, idx) => `
+          <div class="bg-[#0B0E1A]/75 border border-white/10 p-3.5 flex flex-wrap items-center justify-between gap-2 rounded-lg">
+            <div>
+              <span class="font-bold text-white">${a.name}</span>
+              <span class="text-xs text-indigo-200/70 ml-1">(${a.job}) — ${a.date} • ${a.reason}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs px-2 py-0.5 border border-amber-300/30 text-amber-200">${a.status}</span>
+              <button onclick="setAbsenceStatus(${idx}, 'อนุมัติแล้ว')" class="px-2.5 py-1 text-xs bg-emerald-400/20 text-emerald-300 border border-emerald-300/40 cursor-pointer rounded">อนุมัติ</button>
+              <button onclick="setAbsenceStatus(${idx}, 'ไม่อนุมัติ')" class="px-2.5 py-1 text-xs bg-red-400/20 text-red-300 border border-red-300/40 cursor-pointer rounded">ปฏิเสธ</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const memCountEl = document.getElementById('admin-member-count');
+      if (memCountEl) memCountEl.textContent = members.length;
+
+      const memListEl = document.getElementById('admin-member-list');
+      if (memListEl) {
+        memListEl.innerHTML = members.map(m => `
+          <div class="bg-[#0B0E1A]/75 border border-white/10 p-3 rounded-lg flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono text-xs font-bold text-sky-300">#${m.code}</span>
+              <span class="font-bold text-white text-sm">${aucEsc(m.name)}</span>
+              <span class="text-[11px] px-2 py-0.5 bg-white/5 border border-white/10 text-indigo-200">${aucEsc(m.job)}</span>
+              <select onchange="setGuildMemberRank('${m.code}', this.value)" class="nexus-input px-2 py-0.5 text-[11px] font-semibold text-amber-300 cursor-pointer">
+                <option value="หัวกิล" ${m.rank === 'หัวกิล' ? 'selected' : ''}>หัวกิล</option>
+                <option value="รองกิล" ${m.rank === 'รองกิล' ? 'selected' : ''}>รองกิล</option>
+                <option value="คอมมานเดอร์" ${m.rank === 'คอมมานเดอร์' ? 'selected' : ''}>คอมมานเดอร์</option>
+                <option value="ออฟฟิศเซอร์" ${m.rank === 'ออฟฟิศเซอร์' ? 'selected' : ''}>ออฟฟิศเซอร์</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono text-xs text-indigo-200">${aucEsc(m.score)}</span>
+              <input type="date" id="kick-date-${m.code}" value="${new Date().toISOString().slice(0, 10)}" title="วันที่ออก (เลือกย้อนหลังได้)" class="nexus-input px-2 py-1 text-[11px] font-mono">
+              <button onclick="kickGuildMember('${m.code}')" class="px-3 py-1 text-xs font-semibold bg-red-500/20 hover:bg-red-500/35 text-red-300 border border-red-400/40 rounded cursor-pointer">
+                เตะออกกิลด์
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        const kickLogEl = document.getElementById('admin-kick-history');
+        if (kickLogEl) {
+          if (!memberHistory.length) {
+            kickLogEl.innerHTML = '<div class="text-xs text-indigo-200/60 py-2">ยังไม่มีประวัติเข้า-ออกกิลด์</div>';
+          } else {
+            kickLogEl.innerHTML = memberHistory.map(h => {
+              const isJoin = h.type === 'เข้า';
+              const badgeClass = isJoin
+                ? 'bg-emerald-400/15 text-emerald-300 border-emerald-300/35'
+                : 'bg-red-400/15 text-red-300 border-red-300/35';
+              const dateLabel = isJoin ? 'วันที่เข้า' : 'วันที่ออก';
+              return `
+                <div class="bg-[#0B0E1A]/60 border border-white/10 px-3 py-2 rounded flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 border rounded font-semibold ${badgeClass}">${h.type}กิลด์</span>
+                    <span class="font-mono font-bold text-sky-300">#${aucEsc(h.code)}</span>
+                    <span class="font-bold text-white">${aucEsc(h.name)}</span>
+                    <span class="text-indigo-200/75">(${aucEsc(h.rank)} • ${aucEsc(h.job)})</span>
+                  </div>
+                  <span class="font-mono text-amber-300">${dateLabel}: ${aucEsc(h.date)}</span>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+      }
+    }
+
+    function addGuildMember(e) {
+      e.preventDefault();
+      const code = document.getElementById('admin-add-code').value.trim().padStart(3, '0');
+      const name = document.getElementById('admin-add-name').value.trim();
+      const job = document.getElementById('admin-add-job').value;
+      const score = document.getElementById('admin-add-score').value.trim() || '150,000';
+
+      if (members.some(m => m.code === code)) {
+        showToast(`รหัส #${code} มีอยู่ในกิลด์แล้ว`);
+        return;
+      }
+
+      const newMember = { code, name, rank: 'ออฟฟิศเซอร์', job, score, status: 'พร้อมวอ' };
+      members.push(newMember);
+      members.sort((a, b) => a.code.localeCompare(b.code));
+      memberHistory.unshift({
+        type: 'เข้า',
+        code: newMember.code,
+        name: newMember.name,
+        rank: newMember.rank,
+        job: newMember.job,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      if (!memberClasses.includes(job)) {
+        memberClasses.push(job);
+        renderMemberChips();
+      }
+      e.target.reset();
+      renderMembers();
+      renderSoftcaps();
+      renderAdminLists();
+      showToast(`เพิ่ม #${code} ${name} เข้ากิลด์เรียบร้อยแล้ว`);
+    }
+
+    function setGuildMemberRank(code, newRank) {
+      const mem = members.find(m => m.code === code);
+      if (!mem) return;
+      mem.rank = newRank;
+      renderMembers();
+      renderAdminLists();
+      showToast(`อัปเดตยศของ #${code} ${mem.name} เป็น "${newRank}" แล้ว`);
+    }
+
+    function kickGuildMember(code) {
+      const idx = members.findIndex(m => m.code === code);
+      if (idx === -1) return;
+      const target = members[idx];
+      const dateInput = document.getElementById(`kick-date-${code}`);
+      const leftDate = (dateInput && dateInput.value) ? dateInput.value : new Date().toISOString().slice(0, 10);
+
+      members.splice(idx, 1);
+      memberHistory.unshift({
+        type: 'ออก',
+        code: target.code,
+        name: target.name,
+        rank: target.rank,
+        job: target.job,
+        date: leftDate
+      });
+
+      const scIdx = softcaps.findIndex(s => s.code === code || s.name === target.name);
+      if (scIdx >= 0) softcaps.splice(scIdx, 1);
+
+      renderMembers();
+      renderSoftcaps();
+      renderAdminLists();
+      showToast(`เตะ #${code} ${target.name} ออกกิลด์แล้ว (วันที่ออก: ${leftDate})`);
+    }
+
+    // ==================== 3. WOE ABSENCE RENDER & HANDLERS ====================
+    function renderAbsences() {
+      const list = document.getElementById('leave-list');
+      const absentEl = document.getElementById('leave-absent-count');
+      const presentEl = document.getElementById('leave-present-count');
+      if (absentEl) absentEl.textContent = `${absences.length} คน`;
+      if (presentEl) presentEl.textContent = `${Math.max(0, 80 - absences.length)} คน`;
+      if (!list) return;
+
+      if (!absences.length) {
+        list.innerHTML = '<div class="text-center py-8 text-sm text-indigo-200/60 border border-dashed border-sky-300/20">ยังไม่มีรายการแจ้งลาวอ</div>';
+        return;
+      }
+
+      list.innerHTML = absences.map(a => {
+        const badgeClass = a.status === 'อนุมัติแล้ว'
+          ? 'bg-emerald-400/15 text-emerald-300 border-emerald-300/35'
+          : a.status === 'ไม่อนุมัติ'
+            ? 'bg-red-400/15 text-red-300 border-red-300/35'
+            : 'bg-amber-400/15 text-amber-300 border-amber-300/35';
+        return `
+          <div class="bg-[#0B0E1A]/75 border border-white/10 p-4 rounded-lg flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-white">${aucEsc(a.name)}</span>
+                <span class="text-[11px] px-2 py-0.5 bg-white/5 border border-white/15 text-indigo-200">${aucEsc(a.job)}</span>
+              </div>
+              <div class="text-xs text-indigo-200/75 mt-1">วันที่ลา: <strong class="text-white">${aucEsc(a.date)}</strong> • เหตุผล: <strong class="text-sky-200">${aucEsc(a.reason)}</strong>${a.note ? ` (${aucEsc(a.note)})` : ''}</div>
+            </div>
+            <span class="text-xs px-2.5 py-0.5 border font-medium ${badgeClass}">${aucEsc(a.status)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function submitAbsence(e) {
+      e.preventDefault();
+      const name = document.getElementById('leave-name').value.trim();
+      const job = document.getElementById('leave-class').value;
+      const date = document.getElementById('leave-date').value;
+      const reason = document.getElementById('leave-reason').value;
+      const note = document.getElementById('leave-note').value.trim();
+
+      if (!name || !date) {
+        showToast('กรุณากรอกชื่อและวันที่ลาให้ครบถ้วน');
+        return;
+      }
+
+      absences.unshift({ name, job, date, reason, note, status: 'รออนุมัติ' });
+      e.target.reset();
+      const hint = document.getElementById('leave-code-hint');
+      if (hint) hint.classList.add('hidden');
+      renderAbsences();
+      renderAdminLists();
+      showToast(`ส่งใบแจ้งลาวอของ ${name} เรียบร้อยแล้ว`);
+    }
+
+    function setAbsenceStatus(idx, status) {
+      if (!absences[idx]) return;
+      absences[idx].status = status;
+      const mem = members.find(m => m.name === absences[idx].name);
+      if (mem) {
+        mem.status = status === 'อนุมัติแล้ว' ? 'ลาวอ' : 'พร้อมวอ';
+      }
+      renderMembers();
+      renderAbsences();
+      renderAdminLists();
+      showToast(`อัปเดตสถานะใบลาของ ${absences[idx].name} เป็น "${status}" แล้ว`);
+    }
+
+    function submitSoftcap(e) {
+      if (e) e.preventDefault();
+      const codeRaw = (document.getElementById('sc-code')?.value || '').trim();
+      const code = codeRaw ? codeRaw.padStart(3, '0') : '';
+      const name = (document.getElementById('sc-name')?.value || '').trim();
+      const job = document.getElementById('sc-class')?.value || 'Sniper';
+      const powerNum = parseStatNum(document.getElementById('sc-power')?.value || 0);
+      const atkNum = parseStatNum(document.getElementById('sc-atk')?.value || 0);
+      const hpNum = parseStatNum(document.getElementById('sc-hp')?.value || 0);
+      const defNum = parseStatNum(document.getElementById('sc-def')?.value || 0);
+      const penRaw = (document.getElementById('sc-pen')?.value || '0').trim();
+      const penNum = parseStatNum(penRaw);
+
+      if (!name) {
+        showToast('กรุณากรอกชื่อในเกมก่อนส่ง Softcap');
+        return;
+      }
+
+      const evalRes = evaluateSoftcap(atkNum, hpNum, defNum, penNum);
+      const entry = {
+        code: code || (members.find(m => m.name === name)?.code || ''),
+        name,
+        job,
+        power: powerNum ? powerNum.toLocaleString('en-US') : '0',
+        atk: atkNum ? atkNum.toLocaleString('en-US') : '0',
+        hp: hpNum ? hpNum.toLocaleString('en-US') : '0',
+        def: defNum ? defNum.toLocaleString('en-US') : '0',
+        pen: penRaw.includes('%') ? penRaw : `${penNum}%`,
+        progress: evalRes.progress,
+        status: evalRes.status
+      };
+
+      const existingIdx = softcaps.findIndex(s => s.name === name || (entry.code && s.code === entry.code));
+      if (existingIdx >= 0) {
+        softcaps[existingIdx] = entry;
+      } else {
+        softcaps.unshift(entry);
+      }
+
+      if (e && e.target) e.target.reset();
+      const hint = document.getElementById('sc-code-hint');
+      if (hint) hint.classList.add('hidden');
+
+      renderSoftcaps();
+      renderMembers();
+      if (isAdminUnlocked) renderAdminLists();
+      showToast(`บันทึก Softcap ของ ${name} แล้ว (${entry.status} ${entry.progress}%)`);
+    }
+
+    function setSoftcapFilter(filterKey) {
+      currentSoftcapFilter = filterKey;
+      renderSoftcaps();
+    }
+
+    function renderSoftcaps() {
+      const list = document.getElementById('softcap-list');
+      const chips = document.getElementById('sc-filter-chips');
+
+      // รวมรายชื่อสมาชิกที่ส่งแล้ว + สมาชิกที่ยังไม่ส่ง
+      const merged = [
+        ...softcaps.map(s => ({ ...s, submitted: true })),
+        ...members
+          .filter(m => !softcaps.some(s => s.name === m.name || (s.code && s.code === m.code)))
+          .map(m => ({ code: m.code, name: m.name, job: m.job, status: 'ยังไม่ส่ง', submitted: false }))
+      ];
+
+      const passCount = merged.filter(x => x.status === 'ผ่านเกณฑ์').length;
+      const failCount = merged.filter(x => x.status === 'ไม่ผ่าน').length;
+      const pendingCount = merged.filter(x => x.status === 'รอตรวจ').length;
+      const missingCount = merged.filter(x => x.status === 'ยังไม่ส่ง').length;
+
+      document.getElementById('sc-kpi-pass').textContent = passCount;
+      document.getElementById('sc-kpi-fail').textContent = failCount;
+      document.getElementById('sc-kpi-pending').textContent = pendingCount;
+      document.getElementById('sc-kpi-missing').textContent = missingCount;
+
+      const filterDefs = [
+        { key: 'ทั้งหมด', label: `ทั้งหมด (${merged.length})` },
+        { key: 'ผ่านเกณฑ์', label: `ผ่านเกณฑ์ (${passCount})` },
+        { key: 'ไม่ผ่าน', label: `ไม่ผ่าน (${failCount})` },
+        { key: 'รอตรวจ', label: `รอตรวจ (${pendingCount})` },
+        { key: 'ยังไม่ส่ง', label: `ยังไม่ส่ง (${missingCount})` }
+      ];
+      chips.innerHTML = filterDefs.map(f => `
+        <button onclick="setSoftcapFilter('${f.key}')" class="px-3 py-1 text-xs font-medium cursor-pointer border transition-colors ${
+          currentSoftcapFilter === f.key
+            ? 'bg-sky-300 text-[#0B0E1A] border-sky-300'
+            : 'bg-[#0B0E1A]/80 text-indigo-200 border-sky-300/20 hover:text-white'
+        }">${f.label}</button>
+      `).join('');
+
+      const filtered = currentSoftcapFilter === 'ทั้งหมด'
+        ? merged
+        : merged.filter(x => x.status === currentSoftcapFilter);
+
+      if (!filtered.length) {
+        list.innerHTML = '<div class="text-center py-8 text-sm text-indigo-200/60 border border-dashed border-sky-300/20">ไม่มีรายการในสถานะนี้</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(s => {
+        const badgeClass = s.status === 'ผ่านเกณฑ์'
+          ? 'bg-emerald-400/15 text-emerald-300 border-emerald-300/30'
+          : s.status === 'รอตรวจ'
+            ? 'bg-sky-400/15 text-sky-200 border-sky-300/30'
+            : s.status === 'ไม่ผ่าน'
+              ? 'bg-pink-400/15 text-pink-300 border-pink-300/30'
+              : 'bg-amber-400/15 text-amber-300 border-amber-300/30';
+
+        if (!s.submitted) {
+          return `
+            <div class="bg-[#0B0E1A]/55 border border-dashed border-amber-300/30 p-3.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="font-mono text-xs font-bold text-amber-300">#${s.code}</span>
+                <span class="font-semibold text-white text-sm">${s.name}</span>
+                <span class="text-[11px] px-2 py-0.5 bg-white/5 border border-white/10 text-indigo-200">${s.job}</span>
+              </div>
+              <span class="text-xs px-2.5 py-0.5 border ${badgeClass}">${s.status}</span>
+            </div>
+          `;
+        }
+
+        const atkDiff = parseStatNum(s.atk) - softcapTargets.atk;
+        const hpDiff = parseStatNum(s.hp) - softcapTargets.hp;
+        const defDiff = parseStatNum(s.def) - softcapTargets.def;
+        const penDiff = parseStatNum(s.pen) - softcapTargets.pen;
+
+        const fmtDiff = (diff, suffix = '') => {
+          if (diff >= 0) return `<span class="text-emerald-300 font-semibold ml-1">(+${diff.toLocaleString('en-US')}${suffix})</span>`;
+          return `<span class="text-pink-300 font-semibold ml-1">(${diff.toLocaleString('en-US')}${suffix})</span>`;
+        };
+
+        const missingList = [];
+        if (atkDiff < 0) missingList.push(`ATK ${atkDiff.toLocaleString('en-US')}`);
+        if (hpDiff < 0) missingList.push(`HP ${hpDiff.toLocaleString('en-US')}`);
+        if (defDiff < 0) missingList.push(`DEF ${defDiff.toLocaleString('en-US')}`);
+        if (penDiff < 0) missingList.push(`PEN ${penDiff}%`);
+
+        return `
+          <div class="bg-[#0B0E1A]/75 border border-white/10 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                ${s.code ? `<span class="font-mono text-xs font-bold text-sky-300">#${s.code}</span>` : ''}
+                <span class="font-bold text-white">${s.name}</span>
+                <span class="text-[11px] px-2 py-0.5 bg-white/5 border border-white/15 text-indigo-200">${s.job}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs px-2.5 py-0.5 border ${badgeClass}">${s.status}</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-indigo-200/80 mb-3">
+              <div>ATK/MATK: <strong class="text-white">${s.atk}</strong>${fmtDiff(atkDiff)}</div>
+              <div>HP: <strong class="text-white">${s.hp}</strong>${fmtDiff(hpDiff)}</div>
+              <div>DEF: <strong class="text-white">${s.def}</strong>${fmtDiff(defDiff)}</div>
+              <div>PEN/RED: <strong class="text-sky-300">${s.pen}</strong>${fmtDiff(penDiff, '%')}</div>
+            </div>
+            ${missingList.length > 0 ? `
+              <div class="mb-3 px-2.5 py-1.5 bg-pink-500/10 border border-pink-400/30 rounded text-[11px] text-pink-200">
+                <strong class="text-pink-300">ค่าที่ยังไม่ถึงเป้า:</strong> ${missingList.join(' • ')}
+              </div>
+            ` : `
+              <div class="mb-3 px-2.5 py-1.5 bg-emerald-500/10 border border-emerald-400/30 rounded text-[11px] text-emerald-200">
+                <strong class="text-emerald-300">✓ ผ่านครบทุกค่า</strong> ตามเกณฑ์ที่แอดมินตั้งไว้
+              </div>
+            `}
+            <div class="w-full h-2 bg-white/10 overflow-hidden">
+              <div class="h-full ${s.status === 'ไม่ผ่าน' ? 'bg-pink-400' : 'bg-gradient-to-r from-sky-300 to-violet-400'}" style="width: ${s.progress}%"></div>
+            </div>
+            <div class="text-right text-[11px] text-sky-200/75 mt-1">ความพร้อม: ${s.progress}%</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== 5. MEMBERS RENDER ====================
+    function setMemberClassFilter(cls) {
+      currentMemberClass = cls;
+      renderMemberChips();
+      renderMembers();
+    }
+
+    function renderMemberChips() {
+      const wrap = document.getElementById('member-filter-chips');
+      wrap.innerHTML = memberClasses.map(cls => `
+        <button onclick="setMemberClassFilter('${cls}')" class="px-3 py-1 text-xs font-medium cursor-pointer border transition-colors ${
+          currentMemberClass === cls
+            ? 'bg-sky-300 text-[#0B0E1A] border-sky-300'
+            : 'bg-[#0B0E1A]/80 text-indigo-200 border-sky-300/20 hover:text-white'
+        }">${cls}</button>
+      `).join('');
+    }
+
+    function renderMembers() {
+      const query = document.getElementById('member-search').value.toLowerCase();
+      const tbody = document.getElementById('member-table-body');
+      const filtered = members.filter(m =>
+        (currentMemberClass === 'ทั้งหมด' || m.job === currentMemberClass) &&
+        (m.name.toLowerCase().includes(query) || m.code.includes(query))
+      );
+
+      tbody.innerHTML = filtered.map(m => {
+        const sc = softcaps.find(s => (s.code && s.code === m.code) || s.name === m.name);
+        const displayPower = sc && sc.power ? sc.power : '<span class="text-xs text-indigo-200/60">ยังไม่ส่ง</span>';
+        return `
+        <tr class="hover:bg-white/5 transition-colors">
+          <td class="px-5 py-3.5 font-mono text-xs text-sky-300 font-bold">#${m.code}</td>
+          <td class="px-5 py-3.5 font-semibold text-white">${m.name}</td>
+          <td class="px-5 py-3.5">
+            <span class="text-xs px-2.5 py-0.5 ${
+              m.rank === 'หัวกิล' ? 'bg-amber-400/20 text-amber-300 border border-amber-300/35' :
+              m.rank === 'รองกิล' ? 'bg-violet-400/20 text-violet-200 border border-violet-300/35' :
+              m.rank === 'คอมมานเดอร์' ? 'bg-sky-400/20 text-sky-200 border border-sky-300/35' :
+              'bg-white/5 text-indigo-200'
+            }">${m.rank}</span>
+          </td>
+          <td class="px-5 py-3.5 text-sky-200">${m.job}</td>
+          <td class="px-5 py-3.5 font-mono text-white">${displayPower}</td>
+          <td class="px-5 py-3.5">
+            <span class="inline-flex items-center gap-1.5 text-xs ${
+              m.status.includes('พร้อมวอ') ? 'text-emerald-300' :
+              m.status.includes('ลาวอ') ? 'text-pink-300' : 'text-indigo-300/60'
+            }">
+              <span class="w-1.5 h-1.5 rounded-full ${
+                m.status.includes('พร้อมวอ') ? 'bg-emerald-400' :
+                m.status.includes('ลาวอ') ? 'bg-pink-400' : 'bg-indigo-400/50'
+              }"></span>
+              ${m.status}
+            </span>
+          </td>
+        </tr>
+      `;
+      }).join('');
+    }
+
+    // ==================== 7. SCHEDULE RENDER ====================
+    function toggleJoinSchedule(idx) {
+      schedules[idx].joined = !schedules[idx].joined;
+      renderSchedules();
+      showToast(schedules[idx].joined ? `ลงชื่อเข้าร่วม ${schedules[idx].title} แล้ว` : `ยกเลิกการเข้าร่วม ${schedules[idx].title}`);
+    }
+
+    function renderSchedules() {
+      const list = document.getElementById('schedule-list');
+      list.innerHTML = schedules.map((ev, idx) => `
+        <div class="nexus-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-4">
+            <div class="bg-[#0B0E1A] border border-sky-300/30 px-3 py-2 text-center min-w-[110px] shrink-0">
+              <div class="text-[11px] text-sky-300 font-semibold">${ev.tag}</div>
+              <div class="font-mono text-sm font-bold text-white mt-0.5">${ev.time}</div>
+            </div>
+            <div>
+              <div class="text-xs text-violet-300 font-medium">${ev.day}</div>
+              <h3 class="text-lg font-bold text-white">${ev.title}</h3>
+              <p class="text-sm text-indigo-100/70 mt-0.5">${ev.desc}</p>
+            </div>
+          </div>
+          <button onclick="toggleJoinSchedule(${idx})" class="px-5 py-2 text-xs sm:text-sm font-bold shrink-0 cursor-pointer transition-all ${
+            ev.joined
+              ? 'bg-emerald-400/20 text-emerald-300 border border-emerald-300/40'
+              : 'nexus-btn'
+          }">
+            ${ev.joined ? 'เข้าร่วมแล้ว' : 'ลงชื่อเข้าร่วม'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // ==================== COUNTDOWN ====================
+    function updateCountdown() {
+      const now = new Date();
+      const target = new Date(now);
+      const day = now.getDay();
+      let daysUntil = ((day === 6 || day === 0) && now.getHours() < 20) ? 0 : (day === 6 ? 1 : (6 - day + 7) % 7 || 6);
+      target.setDate(now.getDate() + daysUntil);
+      target.setHours(20, 0, 0, 0);
+
+      const diff = Math.max(0, target - now);
+      document.getElementById('cd-days').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+    }
+
+    // ==================== TOAST & AUCTION HELPERS ====================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2800);
+    }
+
+    function aucEsc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function aucNormalizeThaiNumbers(text) {
+      if (!text) return '';
+      const numMap = [
+        ['สิบ', '10'], ['หนึ่ง', '1'], ['สอง', '2'], ['สาม', '3'],
+        ['สี่', '4'], ['ห้า', '5'], ['หก', '6'], ['เจ็ด', '7'], ['แปด', '8'], ['เก้า', '9']
+      ];
+      let result = String(text);
+      numMap.forEach(([word, digit]) => {
+        result = result.replace(new RegExp(`อันที่\\s*${word}`, 'g'), `อัน ${digit}`);
+        result = result.replace(new RegExp(`อัน\\s*${word}`, 'g'), `อัน ${digit}`);
+        result = result.replace(new RegExp(`ที่\\s*${word}`, 'g'), `อัน ${digit}`);
+      });
+      result = result.replace(/อันที่\s*(\d+)/g, 'อัน $1').replace(/อัน\s{2,}(\d+)/g, 'อัน $1');
+      return result;
+    }
+
+    function aucGetMainGroup(category) {
+      const cat = String(category || '').trim();
+      if (cat === 'การ์ด' || cat === 'จิ๊กซอว์บอส' || cat.toLowerCase().includes('card') || cat.includes('จิ๊กซอว์')) return 'CARD';
+      if (cat === 'ขาว' || cat === 'แดงดำ' || cat.includes('ขน')) return 'FEATHER';
+      if (cat.toLowerCase().includes('astrocore')) return 'ASTROCORE';
+      return 'OTHER';
+    }
+
+    function aucGetCategoryBadgeClass(cat) {
+      if (cat === 'การ์ด') return 'bg-purple-500/15 text-purple-800 border-purple-400/50 font-medium';
+      if (cat === 'จิ๊กซอว์บอส') return 'bg-amber-500/15 text-amber-800 border-amber-400/50 font-medium';
+      if (cat === 'ขาว') return 'bg-slate-200/80 text-slate-800 border-slate-400/50 font-medium';
+      if (cat === 'แดงดำ') return 'bg-rose-500/15 text-rose-800 border-rose-400/50 font-medium';
+      if (cat.includes('ฟ้า')) return 'bg-sky-500/15 text-sky-800 border-sky-400/50 font-medium';
+      return 'bg-orange-500/15 text-orange-800 border-orange-400/50 font-medium';
+    }
+
+    function aucParseRaw(raw) {
+      const lines = String(raw || '').split(/\r?\n/);
+      let currentCategory = null;
+      let inOnlineSection = false;
+      const players = {};
+      const entries = [];
+
+      lines.forEach((rawLine, idx) => {
+        const line = rawLine.trim();
+        if (!line || line.startsWith('[ Card ]')) return;
+        if (/^Online Player:/i.test(line)) {
+          inOnlineSection = true;
+          currentCategory = null;
+          return;
+        }
+        const catMatch = line.match(/^===\s*(.+?)\s*===$/);
+        if (catMatch) {
+          currentCategory = catMatch[1].trim();
+          inOnlineSection = false;
+          return;
+        }
+        if (inOnlineSection) {
+          const pMatch = line.match(/^(\d{3})\s*-\s*([^|]+)(?:\|\s*(.+))?$/);
+          if (pMatch) {
+            const code = pMatch[1].trim();
+            const name = pMatch[2].trim();
+            const declared = pMatch[3] ? pMatch[3].split(',').map(s => s.trim()).filter(Boolean) : [];
+            if (!players[code]) {
+              players[code] = { code, name, declaredCategories: declared, delivered: false, items: [] };
+            } else {
+              players[code].name = name;
+              players[code].declaredCategories = declared;
+            }
+          }
+          return;
+        }
+        if (currentCategory) {
+          const itemMatch = line.match(/^(\d{3})\s*:\s*(.+?)\s*=\s*(\d+)/);
+          if (itemMatch) {
+            const code = itemMatch[1].trim();
+            const range = aucNormalizeThaiNumbers(itemMatch[2].trim());
+            const qty = parseInt(itemMatch[3], 10) || 0;
+            const entry = { id: `${currentCategory}-${code}-${idx}`, category: currentCategory, code, range, qty };
+            entries.push(entry);
+            if (!players[code]) {
+              players[code] = { code, name: `ผู้เล่น ${code}`, declaredCategories: [], delivered: false, items: [] };
+            }
+            players[code].items.push(entry);
+          }
+        }
+      });
+
+      return { players, entries };
+    }
+
+    function populateAuctionCategoryFilter() {
+      const select = document.getElementById('auc-filter-category');
+      if (!select) return;
+      const cats = new Set([...AUC_CATEGORY_ORDER, ...auctionState.entries.map(e => e.category)]);
+      select.innerHTML = '<option value="">ทุกหมวดหมู่</option>' +
+        Array.from(cats).map(c => `<option value="${aucEsc(c)}">${aucEsc(c)}</option>`).join('');
+    }
+
+    function renderAuction() {
+      const list = Object.values(auctionState.players);
+      const totalPlayers = list.length;
+      const totalEntries = auctionState.entries.length;
+      const totalBoxes = auctionState.entries.reduce((s, e) => s + e.qty, 0);
+      const delivered = list.filter(p => p.delivered).length;
+
+      document.getElementById('auc-kpi-players').textContent = totalPlayers;
+      document.getElementById('auc-kpi-entries').textContent = totalEntries;
+      document.getElementById('auc-kpi-boxes').textContent = totalBoxes.toLocaleString('th-TH');
+      document.getElementById('auc-kpi-delivered').textContent = `${delivered} / ${totalPlayers}`;
+      document.getElementById('auc-kpi-delivered-bar').style.width = (totalPlayers ? Math.round((delivered / totalPlayers) * 100) : 0) + '%';
+
+      renderAuctionPlayers();
+      renderAuctionCategories();
+    }
+
+    function renderAuctionPlayers() {
+      const q = (document.getElementById('auc-search-player')?.value || '').trim().toLowerCase();
+      const catFilter = document.getElementById('auc-filter-category')?.value || '';
+      const grpFilter = document.getElementById('auc-filter-group')?.value || '';
+      const delFilter = document.getElementById('auc-filter-delivery')?.value || '';
+
+      const list = Object.values(auctionState.players)
+        .sort((a, b) => a.code.localeCompare(b.code))
+        .filter(p => {
+          const matchQ = !q || p.code.toLowerCase().includes(q) || p.name.toLowerCase().includes(q);
+          const matchCat = !catFilter || p.items.some(i => i.category === catFilter);
+          const matchGrp = !grpFilter || p.items.some(i => aucGetMainGroup(i.category) === grpFilter);
+          const matchDel = !delFilter || (delFilter === 'done' ? p.delivered : !p.delivered);
+          return matchQ && matchCat && matchGrp && matchDel;
+        });
+
+      const grid = document.getElementById('auc-players-grid');
+      const empty = document.getElementById('auc-players-empty');
+      if (!grid || !empty) return;
+      if (!list.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map(p => {
+        const totalBoxes = p.items.reduce((s, i) => s + i.qty, 0);
+        const grouped = {};
+        const mainTotals = {};
+        p.items.forEach(i => {
+          grouped[i.category] = (grouped[i.category] || 0) + i.qty;
+          const mg = aucGetMainGroup(i.category);
+          mainTotals[mg] = (mainTotals[mg] || 0) + i.qty;
+        });
+        const mainBadges = [...AUC_MAIN_GROUP_ORDER, 'OTHER']
+          .filter(mg => mainTotals[mg] > 0)
+          .map(mg => `<span class="text-[11px] font-semibold px-2 py-0.5 border ${AUC_GROUP_META[mg].badgeClass}">${mg} ${mainTotals[mg]}</span>`)
+          .join('');
+
+        return `
+          <div onclick="openAuctionPlayerModal('${p.code}')" class="nexus-card p-4 cursor-pointer flex flex-col justify-between ${p.delivered ? 'opacity-80' : ''}">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="px-2.5 py-1 bg-[#0B0E1A] border border-sky-300/35 font-mono text-sm font-bold text-sky-300">${aucEsc(p.code)}</span>
+                  <div>
+                    <h3 class="font-bold text-white">${aucEsc(p.name)}</h3>
+                    <p class="text-xs text-indigo-200/70">${p.items.length} ช่วงรายการ • ${totalBoxes} กล่อง</p>
+                  </div>
+                </div>
+                <button onclick="event.stopPropagation(); toggleAuctionDelivered('${p.code}')" class="text-xs px-2.5 py-1 border font-medium cursor-pointer ${p.delivered ? 'bg-emerald-400/15 text-emerald-300 border-emerald-300/35' : 'bg-white/5 text-indigo-200 border-white/15'}">
+                  ${p.delivered ? 'รับแล้ว' : 'รอรับ'}
+                </button>
+              </div>
+              ${mainBadges ? `<div class="mt-3 flex flex-wrap gap-1.5">${mainBadges}</div>` : ''}
+              <div class="mt-2 flex flex-wrap gap-1.5">
+                ${Object.entries(grouped).map(([cat, qty]) => `<span class="text-[10px] px-1.5 py-0.5 border ${aucGetCategoryBadgeClass(cat)}">${aucEsc(cat)} ${qty}</span>`).join('')}
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs text-sky-300">
+              <span>ดูรายละเอียดหน้า/ชิ้น</span>
+              <span>&rarr;</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAuctionCategories() {
+      const grid = document.getElementById('auc-categories-grid');
+      if (!grid) return;
+      const cats = [...new Set([...AUC_CATEGORY_ORDER, ...auctionState.entries.map(e => e.category)])];
+      grid.innerHTML = cats.map(cat => {
+        const items = auctionState.entries.filter(e => e.category === cat);
+        const totalBoxes = items.reduce((s, i) => s + i.qty, 0);
+        return `
+          <div class="nexus-panel p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-sky-300/20 pb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 border text-xs font-semibold ${aucGetCategoryBadgeClass(cat)}">${aucEsc(cat)}</span>
+                <span class="text-xs text-indigo-200/70">${items.length} รายการ</span>
+              </div>
+              <span class="text-sm font-bold text-amber-300">${totalBoxes} กล่อง</span>
+            </div>
+            ${items.length ? `
+              <div class="space-y-1.5 max-h-60 overflow-y-auto pr-1 text-xs">
+                ${items.map(it => `
+                  <div class="flex items-center justify-between gap-2 py-1.5 px-2.5 bg-[#0B0E1A]/75">
+                    <div class="min-w-0">
+                      <span class="font-mono font-bold text-sky-300">${aucEsc(it.code)}</span>
+                      <span class="text-white font-medium ml-1">${aucEsc(auctionState.players[it.code]?.name || '')}</span>
+                      <div class="text-[11px] text-indigo-200/70 truncate">${aucEsc(it.range)}</div>
+                    </div>
+                    <span class="font-bold text-violet-300 shrink-0">${it.qty} กล่อง</span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : '<p class="text-xs text-indigo-200/60">ไม่มีรายการในหมวดนี้</p>'}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAuctionPlayerModal(code) {
+      const p = auctionState.players[code];
+      if (!p) return;
+      aucModalCode = code;
+      const totalBoxes = p.items.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('auc-modal-code').textContent = p.code;
+      document.getElementById('auc-modal-name').textContent = p.name;
+      document.getElementById('auc-modal-sub').textContent = `รวม ${p.items.length} ช่วงรายการ • ${totalBoxes} กล่อง`;
+
+      const cb = document.getElementById('auc-modal-delivered');
+      cb.checked = !!p.delivered;
+      cb.onchange = () => {
+        p.delivered = cb.checked;
+        renderAuction();
+        showToast(`${p.name}: ${p.delivered ? 'รับของแล้ว' : 'ยังไม่รับของ'}`);
+      };
+
+      const body = document.getElementById('auc-modal-body');
+      const grouped = {};
+      p.items.forEach(it => {
+        const mg = aucGetMainGroup(it.category);
+        if (!grouped[mg]) grouped[mg] = [];
+        grouped[mg].push(it);
+      });
+      body.innerHTML = [...AUC_MAIN_GROUP_ORDER, 'OTHER'].filter(mg => grouped[mg]?.length).map(mg => {
+        const meta = AUC_GROUP_META[mg];
+        const items = grouped[mg];
+        const gBoxes = items.reduce((s, i) => s + i.qty, 0);
+        return `
+          <div class="border border-white/15 bg-[#0B0E1A]/60 overflow-hidden">
+            <div class="px-4 py-2 border-b border-white/15 flex items-center justify-between ${meta.headerClass}">
+              <span class="font-bold text-sm">${meta.label} (${meta.desc})</span>
+              <span class="text-xs font-bold">${gBoxes} กล่อง</span>
+            </div>
+            <div class="p-3 space-y-2">
+              ${items.map(it => `
+                <div class="p-3 bg-[#161B33] border border-white/10 flex items-center justify-between gap-2">
+                  <div>
+                    <span class="text-xs font-semibold px-2 py-0.5 border ${aucGetCategoryBadgeClass(it.category)}">${aucEsc(it.category)}</span>
+                    <div class="text-sm text-white font-medium mt-1">${aucEsc(it.range)}</div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span class="text-lg font-bold text-amber-300">${it.qty}</span>
+                    <span class="text-xs text-indigo-200/70 ml-1">กล่อง</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('') || '<p class="text-sm text-center text-indigo-200/70 py-6">ไม่มีรายการที่จัดสรร</p>';
+
+      const modal = document.getElementById('auc-player-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAuctionPlayerModal() {
+      const modal = document.getElementById('auc-player-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      aucModalCode = null;
+    }
+
+    function toggleAuctionDelivered(code) {
+      const p = auctionState.players[code];
+      if (!p) return;
+      p.delivered = !p.delivered;
+      renderAuction();
+      showToast(`${p.name} -> ${p.delivered ? 'รับของแล้ว' : 'รอรับ'}`);
+    }
+
+    function switchAuctionSubTab(tab) {
+      ['players', 'categories'].forEach(t => {
+        const viewEl = document.getElementById(`auc-view-${t}`);
+        const btn = document.getElementById(`auc-tab-${t}`);
+        if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          btn.className = t === tab
+            ? 'px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-sky-300 text-sky-200 bg-sky-400/15 transition flex items-center gap-2 cursor-pointer'
+            : 'px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-indigo-200/75 hover:text-white hover:bg-white/5 transition flex items-center gap-2 cursor-pointer';
+        }
+      });
+    }
+
+    function loadAuctionRawIntoTextarea() {
+      const ta = document.getElementById('auc-raw-input');
+      if (ta) ta.value = auctionState.rawText;
+      showToast('โหลดข้อมูลประมูลปัจจุบันลงช่องแก้ไขแล้ว');
+    }
+
+    function convertAuctionTextareaThai() {
+      const ta = document.getElementById('auc-raw-input');
+      if (!ta) return;
+      ta.value = aucNormalizeThaiNumbers(ta.value);
+      showToast('แปลงคำไทยเป็นตัวเลขเรียบร้อยแล้ว');
+    }
+
+    function applyAuctionRawParser() {
+      const ta = document.getElementById('auc-raw-input');
+      if (!ta) return;
+      const raw = aucNormalizeThaiNumbers(ta.value);
+      ta.value = raw;
+      const parsed = aucParseRaw(raw);
+      Object.keys(auctionState.players).forEach(code => {
+        if (parsed.players[code]) parsed.players[code].delivered = !!auctionState.players[code].delivered;
+      });
+      auctionState = { ...parsed, rawText: raw };
+      populateAuctionCategoryFilter();
+      renderAuction();
+      showToast('อัปเดตข้อมูลสรุปประมูลเรียบร้อยแล้ว');
+    }
+    // ==================== 6. GVG PARTY SETUP RENDER ====================
+    function setPartyField(field) {
+      currentPartyField = field;
+      document.querySelectorAll('.party-field-btn').forEach(btn => {
+        const active = btn.dataset.partyField === field;
+        btn.className = active
+          ? 'party-field-btn px-3 py-1 text-xs font-semibold bg-amber-300 text-[#0B0E1A] cursor-pointer'
+          : 'party-field-btn px-3 py-1 text-xs font-semibold text-indigo-200 hover:text-white cursor-pointer';
+      });
+      const zoneWrap = document.getElementById('party-zone-filter');
+      if (zoneWrap) {
+        zoneWrap.classList.toggle('hidden', field === 'sub');
+      }
+      renderParties();
+    }
+
+    function setPartyZone(zone) {
+      currentPartyZone = zone;
+      document.querySelectorAll('.party-zone-btn').forEach(btn => {
+        const active = btn.dataset.partyZone === zone;
+        btn.className = active
+          ? 'party-zone-btn px-3 py-1 text-xs font-semibold bg-sky-300 text-[#0B0E1A] cursor-pointer'
+          : 'party-zone-btn px-3 py-1 text-xs font-semibold text-indigo-200 hover:text-white cursor-pointer';
+      });
+      renderParties();
+    }
+
+    function togglePartyTheme() {
+      isPartyLightTheme = !isPartyLightTheme;
+      const btn = document.getElementById('party-theme-btn');
+      if (btn) {
+        btn.innerHTML = isPartyLightTheme
+          ? '<i data-lucide="moon" class="w-3.5 h-3.5 text-sky-300"></i><span>โทน Dark RPG</span>'
+          : '<i data-lucide="sun" class="w-3.5 h-3.5 text-amber-300"></i><span>โทน Light Clean</span>';
+      }
+      renderParties();
+      lucide.createIcons();
+    }
+
+    function renderParties() {
+      const board = document.getElementById('party-board');
+      const header = document.getElementById('party-board-header');
+      const title = document.getElementById('party-board-title');
+      const label = document.getElementById('party-board-label');
+      const countEl = document.getElementById('party-board-count');
+      const meta = document.getElementById('party-board-meta');
+      const grid = document.getElementById('party-grid');
+      if (!grid || !board) return;
+
+      const source = currentPartyField === 'sub' ? subParties : parties;
+      const filtered = currentPartyField === 'main' && currentPartyZone !== 'ทั้งหมด'
+        ? source.filter(p => p.zone === currentPartyZone)
+        : source;
+
+      const totalFilled = source.reduce((sum, p) => sum + p.slots.filter(s => !s.empty).length, 0);
+      const totalCapacity = source.length * 5;
+
+      if (label) label.textContent = currentPartyField === 'sub' ? 'Sub Field' : 'Main Field';
+      if (countEl) countEl.textContent = `${totalFilled}/${totalCapacity}`;
+
+      if (isPartyLightTheme) {
+        board.style.background = '#FDFBF7';
+        board.style.borderColor = '#E2E8F0';
+        if (header) header.style.borderColor = '#E2E8F0';
+        if (title) title.style.color = '#D97706';
+        if (meta) meta.style.color = '#64748B';
+      } else {
+        board.style.background = '';
+        board.style.borderColor = '';
+        if (header) header.style.borderColor = '';
+        if (title) title.style.color = '';
+        if (meta) meta.style.color = '';
+      }
+
+      const roleBadgeClass = role => {
+        if (role === 'P') return 'bg-rose-600 text-white';
+        if (role === 'M') return 'bg-blue-600 text-white';
+        return 'bg-emerald-600 text-white';
+      };
+
+      grid.innerHTML = filtered.map(party => {
+        const filled = party.slots.filter(s => !s.empty).length;
+        const cardBg = isPartyLightTheme
+          ? 'bg-white border-emerald-600/40 text-slate-800 shadow-sm'
+          : 'bg-[#0B0E1A]/80 border-sky-300/25 text-white';
+        const subText = isPartyLightTheme ? 'text-slate-500' : 'text-indigo-200/70';
+
+        const slotsHtml = party.slots.map(slot => {
+          if (slot.empty) {
+            return `
+              <div class="px-2.5 py-2 rounded-lg border border-dashed ${isPartyLightTheme ? 'border-slate-300 text-slate-400 bg-slate-50' : 'border-white/15 text-indigo-200/50 bg-white/5'} text-xs font-medium">
+                ${aucEsc(slot.label || 'ว่าง')}
+              </div>
+            `;
+          }
+          const rowBg = isPartyLightTheme
+            ? 'bg-amber-50/70 border-amber-200/60'
+            : 'bg-white/5 border-white/10';
+          return `
+            <div class="px-2 py-1.5 rounded-lg border ${rowBg} flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-5 h-5 rounded flex items-center justify-center font-bold text-[10px] shrink-0 ${roleBadgeClass(slot.role)}">${aucEsc(slot.role)}</span>
+                <span class="font-semibold truncate ${isPartyLightTheme ? 'text-slate-800' : 'text-white'}">${slot.leader ? '★ ' : ''}${aucEsc(slot.name)}</span>
+              </div>
+              <span class="text-[11px] font-medium shrink-0 ${isPartyLightTheme ? 'text-amber-700' : 'text-sky-200'}">${aucEsc(slot.job)}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-xl border p-3.5 space-y-2.5 ${cardBg}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-sm leading-tight">${aucEsc(party.name)}${party.zone ? ` (${aucEsc(party.zone)})` : ''}</h3>
+                <p class="text-[11px] font-mono ${subText} mt-0.5">P ${party.p} &nbsp;M ${party.m} &nbsp;S ${party.s}</p>
+              </div>
+              <span class="font-mono text-xs font-semibold ${subText}">${filled}/5</span>
+            </div>
+            <div class="space-y-1.5">
+              ${slotsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function recalcPartyCounts(party) {
+      party.p = party.slots.filter(s => !s.empty && s.role === 'P').length;
+      party.m = party.slots.filter(s => !s.empty && s.role === 'M').length;
+      party.s = party.slots.filter(s => !s.empty && s.role === 'S').length;
+    }
+
+    function loadAdminPartySlot() {
+      const fieldEl = document.getElementById('admin-party-field');
+      const idxEl = document.getElementById('admin-party-index');
+      const slotEl = document.getElementById('admin-party-slot');
+      if (!fieldEl || !idxEl || !slotEl) return;
+
+      populateAdminPartyMemberSelect();
+
+      const source = fieldEl.value === 'sub' ? subParties : parties;
+      const party = source[parseInt(idxEl.value, 10) || 0];
+      if (!party) return;
+      const slot = party.slots[parseInt(slotEl.value, 10) || 0];
+
+      const nameSel = document.getElementById('admin-party-name');
+      const currentName = slot && !slot.empty ? (slot.name || '') : '';
+      if (currentName && !Array.from(nameSel.options).some(o => o.value === currentName)) {
+        const opt = document.createElement('option');
+        opt.value = currentName;
+        opt.textContent = `${currentName} (ไม่อยู่ในรายชื่อหลัก)`;
+        nameSel.appendChild(opt);
+      }
+      nameSel.value = currentName;
+      document.getElementById('admin-party-job').value = slot && !slot.empty ? (slot.job || '') : '';
+      document.getElementById('admin-party-role').value = slot && !slot.empty ? (slot.role || 'S') : 'S';
+      document.getElementById('admin-party-leader').checked = !!(slot && !slot.empty && slot.leader);
+
+      renderAdminPartyPreview();
+    }
+
+    function populateAdminPartyMemberSelect() {
+      const sel = document.getElementById('admin-party-name');
+      if (!sel) return;
+      const prev = sel.value;
+      const opts = ['<option value="">-- เลือกสมาชิก / ปล่อยว่าง --</option>'];
+      members.forEach(m => {
+        opts.push(`<option value="${aucEsc(m.name)}">#${aucEsc(m.code)} ${aucEsc(m.name)} (${aucEsc(m.job)})</option>`);
+      });
+      sel.innerHTML = opts.join('');
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function onSelectAdminPartyMember(name) {
+      if (!name) {
+        document.getElementById('admin-party-job').value = '';
+        return;
+      }
+      const m = members.find(x => x.name === name);
+      if (m) {
+        document.getElementById('admin-party-job').value = m.job;
+        document.getElementById('admin-party-role').value = guessRoleByJob(m.job);
+      }
+    }
+
+    function saveAdminPartySlot() {
+      const field = document.getElementById('admin-party-field').value;
+      const pIdx = parseInt(document.getElementById('admin-party-index').value, 10) || 0;
+      const sIdx = parseInt(document.getElementById('admin-party-slot').value, 10) || 0;
+      const name = document.getElementById('admin-party-name').value.trim();
+      const job = document.getElementById('admin-party-job').value.trim();
+      const role = document.getElementById('admin-party-role').value;
+      const leader = document.getElementById('admin-party-leader').checked;
+
+      const source = field === 'sub' ? subParties : parties;
+      const party = source[pIdx];
+      if (!party) return;
+
+      if (!name) {
+        party.slots[sIdx] = { empty: true, label: `${sIdx + 1} ว่าง` };
+      } else {
+        party.slots[sIdx] = { role, leader, name, job };
+      }
+      recalcPartyCounts(party);
+      renderParties();
+      renderAdminPartyPreview();
+      showToast(`อัปเดต ${party.name} ช่อง ${sIdx + 1} (${field === 'sub' ? 'Sub' : 'Main'} Field) แล้ว`);
+    }
+
+    function clearAdminPartySlot() {
+      const field = document.getElementById('admin-party-field').value;
+      const pIdx = parseInt(document.getElementById('admin-party-index').value, 10) || 0;
+      const sIdx = parseInt(document.getElementById('admin-party-slot').value, 10) || 0;
+
+      const source = field === 'sub' ? subParties : parties;
+      const party = source[pIdx];
+      if (!party) return;
+
+      party.slots[sIdx] = { empty: true, label: `${sIdx + 1} ว่าง` };
+      recalcPartyCounts(party);
+      loadAdminPartySlot();
+      renderParties();
+      showToast(`ตั้ง ${party.name} ช่อง ${sIdx + 1} เป็นช่องว่างแล้ว`);
+    }
+
+    function renderAdminPartyPreview() {
+      const wrap = document.getElementById('admin-party-preview');
+      const fieldEl = document.getElementById('admin-party-field');
+      if (!wrap || !fieldEl) return;
+
+      const source = fieldEl.value === 'sub' ? subParties : parties;
+      wrap.innerHTML = source.map((p, idx) => {
+        const filled = p.slots.filter(s => !s.empty).length;
+        return `
+          <div class="bg-[#0B0E1A]/75 border border-white/10 rounded-lg p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-bold text-white border-b border-white/10 pb-1">
+              <span>${aucEsc(p.name)}${p.zone ? ` (${aucEsc(p.zone)})` : ''}</span>
+              <span class="font-mono text-sky-300">${filled}/5</span>
+            </div>
+            ${p.slots.map((s, si) => `
+              <button type="button" onclick="document.getElementById('admin-party-index').value='${idx}';document.getElementById('admin-party-slot').value='${si}';loadAdminPartySlot();" class="w-full text-left px-2 py-1 rounded text-[11px] flex items-center justify-between gap-1 hover:bg-white/10 cursor-pointer ${s.empty ? 'text-indigo-200/50 border border-dashed border-white/10' : 'text-white bg-white/5'}">
+                <span class="truncate">${s.empty ? `${si + 1}. ว่าง` : `${si + 1}. ${s.leader ? '★ ' : ''}${aucEsc(s.name)}`}</span>
+                ${s.empty ? '' : `<span class="text-sky-300 font-mono shrink-0">${aucEsc(s.role)}</span>`}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+
+      renderAdminUnassignedMembers();
+    }
+
+    function guessRoleByJob(job) {
+      const j = String(job || '').toLowerCase();
+      if (j.includes('wizard') || j.includes('professor') || j.includes('[m]')) return 'M';
+      if (j.includes('priest') || j.includes('bard') || j.includes('gypsy') || j.includes('biochemist') || j.includes('paladin')) return 'S';
+      return 'P';
+    }
+
+    function pickUnassignedToSlot(name, job) {
+      document.getElementById('admin-party-name').value = name;
+      document.getElementById('admin-party-job').value = job;
+      document.getElementById('admin-party-role').value = guessRoleByJob(job);
+      document.getElementById('admin-party-leader').checked = false;
+      showToast(`เลือก ${name} แล้ว กด "บันทึกช่องนี้" เพื่อใส่ปาตี้`);
+    }
+
+    function renderAdminUnassignedMembers() {
+      const countEl = document.getElementById('admin-unassigned-count');
+      const listEl = document.getElementById('admin-unassigned-list');
+      if (!countEl || !listEl) return;
+
+      const assigned = new Set();
+      [...parties, ...subParties].forEach(p => {
+        p.slots.forEach(s => {
+          if (!s.empty && s.name) assigned.add(s.name.trim().toLowerCase());
+        });
+      });
+
+      const unassigned = members.filter(m => !assigned.has(m.name.trim().toLowerCase()));
+      countEl.textContent = unassigned.length;
+
+      if (!unassigned.length) {
+        listEl.innerHTML = '<span class="text-xs text-emerald-300 font-medium">✓ สมาชิกทุกคนมีปาตี้ครบแล้ว</span>';
+        return;
+      }
+
+      listEl.innerHTML = unassigned.map(m => `
+        <button type="button" onclick="pickUnassignedToSlot('${aucEsc(m.name).replace(/'/g, "\\'")}', '${aucEsc(m.job).replace(/'/g, "\\'")}')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/40 text-xs cursor-pointer transition">
+          <span class="font-mono text-[10px] text-amber-300">#${m.code}</span>
+          <span class="font-semibold text-white">${aucEsc(m.name)}</span>
+          <span class="text-[10px] text-indigo-200/80">(${aucEsc(m.job)})</span>
+        </button>
+      `).join('');
+    }
+
+    // Init All
+    auctionState = { ...aucParseRaw(AUC_DEFAULT_RAW), rawText: AUC_DEFAULT_RAW };
+    populateAuctionCategoryFilter();
+    const aucRawInit = document.getElementById('auc-raw-input');
+    if (aucRawInit) aucRawInit.value = auctionState.rawText;
+    renderAuction();
+    renderAbsences();
+    renderSoftcaps();
+    renderMemberChips();
+    renderMembers();
+    renderParties();
+    renderSchedules();
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+    lucide.createIcons();
+  </script>
+</body>
+</html>
