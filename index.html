@@ -238,6 +238,8 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="antialiased selection:bg-sky-300/30 selection:text-white">
 
@@ -2606,6 +2608,7 @@ Online Player:
       cb.onchange = () => {
         p.delivered = cb.checked;
         renderAuction();
+        scheduleSave();
         showToast(`${p.name}: ${p.delivered ? 'รับของแล้ว' : 'ยังไม่รับของ'}`);
       };
 
@@ -3017,6 +3020,111 @@ Online Player:
     updateCountdown();
     setInterval(updateCountdown, 1000);
     lucide.createIcons();
+
+    // ==================== CLOUD SYNC (Supabase) ====================
+    // ใส่ค่าจาก Supabase > Project Settings > API
+    const SUPABASE_URL = 'https://poyqiptmjqgmcwugffdg.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_4634DdtiOdokzlPiul1Z-w_pc3zrL1I';
+
+    const sb = (SUPABASE_URL.startsWith('https://') && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+    let cloudApplying = false;
+    let saveTimer = null;
+    let pendingSave = false;
+
+    function snapshotState() {
+      const delivered = {};
+      Object.values(auctionState.players).forEach(p => { if (p.delivered) delivered[p.code] = true; });
+      return {
+        members, memberHistory, absences, softcaps, parties, subParties,
+        softcapTargets, softcapTargetPercent,
+        auctionRaw: auctionState.rawText,
+        delivered
+      };
+    }
+
+    function applyState(s) {
+      if (!s || !Object.keys(s).length) return;
+      cloudApplying = true;
+      try {
+        const replace = (arr, next) => { if (Array.isArray(next)) arr.splice(0, arr.length, ...next); };
+        replace(members, s.members);
+        replace(memberHistory, s.memberHistory);
+        replace(absences, s.absences);
+        replace(softcaps, s.softcaps);
+        replace(parties, s.parties);
+        replace(subParties, s.subParties);
+        if (s.softcapTargets) softcapTargets = s.softcapTargets;
+        if (typeof s.softcapTargetPercent === 'number') softcapTargetPercent = s.softcapTargetPercent;
+        if (typeof s.auctionRaw === 'string') {
+          auctionState = { ...aucParseRaw(s.auctionRaw), rawText: s.auctionRaw };
+        }
+        const delivered = s.delivered || {};
+        Object.values(auctionState.players).forEach(p => { p.delivered = !!delivered[p.code]; });
+
+        members.forEach(m => { if (!memberClasses.includes(m.job)) memberClasses.push(m.job); });
+        populateAuctionCategoryFilter();
+        renderAuction();
+        renderAbsences();
+        renderSoftcaps();
+        renderMemberChips();
+        renderMembers();
+        renderParties();
+        const disp = document.getElementById('sc-target-display');
+        if (disp) disp.textContent = `${softcapTargetPercent}%`;
+        if (isAdminUnlocked) { renderAdminLists(); renderAdminPartyPreview(); }
+        lucide.createIcons();
+      } finally {
+        cloudApplying = false;
+      }
+    }
+
+    function scheduleSave() {
+      if (!sb || cloudApplying) return;
+      pendingSave = true;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveState, 400);
+    }
+
+    async function saveState() {
+      const { error } = await sb.from('app_state')
+        .update({ data: snapshotState(), updated_at: new Date().toISOString() })
+        .eq('id', 1);
+      if (error) { console.error(error); showToast('บันทึกขึ้นเซิร์ฟเวอร์ไม่สำเร็จ ลองใหม่อีกครั้ง'); }
+      setTimeout(() => { pendingSave = false; }, 1500);
+    }
+
+    async function loadState() {
+      const { data, error } = await sb.from('app_state').select('data').eq('id', 1).single();
+      if (error) { console.error(error); showToast('โหลดข้อมูลจากเซิร์ฟเวอร์ไม่สำเร็จ'); return; }
+      if (data && data.data && Object.keys(data.data).length) applyState(data.data);
+      else saveState(); // ครั้งแรก: บันทึกข้อมูลเริ่มต้นขึ้นไป
+    }
+
+    // ทุกฟังก์ชันที่แก้ข้อมูล: ทำงานเสร็จแล้วบันทึกขึ้นเซิร์ฟเวอร์
+    ['toggleAuctionDelivered', 'applyAuctionRawParser', 'submitAbsence', 'setAbsenceStatus',
+     'submitSoftcap', 'saveAdminSoftcapTarget', 'addGuildMember', 'setGuildMemberRank',
+     'kickGuildMember', 'saveAdminPartySlot', 'clearAdminPartySlot'].forEach(name => {
+      const orig = window[name];
+      window[name] = function (...args) {
+        const result = orig.apply(this, args);
+        scheduleSave();
+        return result;
+      };
+    });
+
+    if (sb) {
+      loadState();
+      sb.channel('app_state_changes')
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'app_state', filter: 'id=eq.1' }, payload => {
+          if (pendingSave) return; // กำลังบันทึกของตัวเอง ไม่ต้องทับ
+          if (payload.new && payload.new.data) applyState(payload.new.data);
+        })
+        .subscribe();
+    } else {
+      console.warn('ยังไม่ได้ตั้งค่า Supabase: ข้อมูลจะไม่ถูกแชร์ข้ามเครื่อง');
+    }
   </script>
 </body>
 </html>
